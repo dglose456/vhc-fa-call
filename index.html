@@ -4,2224 +4,1160 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CallDraft — VHC FA On-Call Shift Draft</title>
-
-  <!-- Firebase JS Compat SDK (optional, wrapped safely for offline/sandboxed previews) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --border: #cbd5e1;
-      --border-light: #e2e8f0;
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --emerald: #059669;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-      --indigo: #4338ca;
-      --indigo-bg: #eef2ff;
-      --indigo-border: #c7d2fe;
-      --rose: #be123c;
-      --rose-bg: #fff1f2;
-      --rose-border: #fecdd3;
-      --radius: 14px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      color-scheme: light;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      min-height: 100vh;
-      overflow-x: hidden;
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-
-    /* Header */
-    .app-header {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 12px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
-    }
-    .header-inner {
-      max-width: 1140px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-    .sync-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #334155;
-      color: #e2e8f0;
-      white-space: nowrap;
-    }
-    .sync-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
-    .sync-pill.synced { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .sync-pill.synced .dot { background: #10b981; }
-    .sync-pill.connecting { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .sync-pill.connecting .dot { background: #f59e0b; }
-    .sync-pill.offline { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
-    .sync-pill.offline .dot { background: #f43f5e; }
-
-    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .whoami-select {
-      background: #1e293b;
-      color: #ffffff;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      min-height: 38px;
-      max-width: 210px;
-    }
-    .h-btn {
-      background: #2563eb;
-      color: #ffffff;
-      border: 1px solid #3b82f6;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      min-height: 38px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .h-btn:hover { background: #1d4ed8; }
-    .h-btn-override.active { background: #d97706; border-color: #f59e0b; }
-
-    /* Main */
-    .main-wrap { max-width: 1140px; margin: 0 auto; padding: 14px 12px 92px; }
-
-    /* Turn Banner */
-    .turn-banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .turn-banner.is-my-turn { border: 2px solid var(--emerald); background: #f0fdf4; }
-    .turn-banner.override-on { border: 2px solid #d97706; background: var(--amber-bg); }
-    .turn-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
-    .turn-person { font-size: 20px; font-weight: 800; color: var(--text); }
-    .turn-caps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .turn-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .cap-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .cap-pill.holiday-pill { background: var(--amber-bg); border-color: var(--amber-border); color: #92400e; }
-    .cap-pill.full { background: var(--rose-bg); border-color: var(--rose-border); color: var(--rose); }
-
-    /* Tabs */
-    .nav-tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--surface);
-      padding: 6px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-      overflow-x: auto;
-    }
-    .tab-btn {
-      flex: 1 0 auto;
-      padding: 10px 14px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      min-height: 40px;
-    }
-    .tab-btn.active { background: var(--primary); color: #ffffff; }
-
-    /* Panels */
-    .view-panel { display: none; }
-    .view-panel.active { display: block; }
-
-    /* Cards & Buttons */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-    }
-    .card-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
-    .card-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid transparent;
-      min-height: 40px;
-    }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-dark { background: var(--primary); color: #fff; }
-    .btn-emerald { background: var(--emerald); color: #fff; }
-    .btn-indigo { background: var(--indigo); color: #fff; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-danger { background: var(--rose); color: #fff; }
-    .btn-light { background: var(--surface); color: var(--text); border-color: var(--border); }
-    .btn-light:hover:not(:disabled) { background: var(--surface-alt); }
-    .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 12px; border-radius: 8px; }
-
-    /* Forms */
-    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .field label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
-    .count-badge {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #eef2ff;
-      color: #3730a3;
-      border: 1px solid #c7d2fe;
-      white-space: nowrap;
-    }
-    input[type="text"], input[type="number"], input[type="password"], input[type="date"], select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f1f5f9;
       color: #0f172a;
-      font-size: 14px;
-      font-weight: 600;
-      font-family: inherit;
+      margin: 0;
+      padding: 0;
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr; } }
-
-    .checkbox-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-alt);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .checkbox-card input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
-
-    /* Filters */
-    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
-    .chip-btn {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      min-height: 34px;
-    }
-    .chip-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-
-    /* 6-Week Grid Cards */
-    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-    .day-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-    .day-card.weekend { border-color: #93c5fd; }
-    .day-card.holiday { border-color: #f59e0b; }
-    .day-card-head {
-      padding: 10px 12px;
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .day-card.weekend .day-card-head { background: #eff6ff; }
-    .day-card.holiday .day-card-head { background: #fffbeb; }
-    .day-date-title { font-size: 14px; font-weight: 800; }
-    .day-badges { display: flex; gap: 4px; flex-wrap: wrap; }
-    .badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .badge-wk { background: #e2e8f0; color: #334155; }
-    .badge-wknd { background: #dbeafe; color: #1e40af; }
-    .badge-holiday { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .badge-off { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
-    .badge-custom { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
-
-    .slots-list { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .slot-btn {
-      width: 100%;
-      text-align: left;
-      padding: 10px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 48px;
-    }
-    .slot-btn:hover { border-color: var(--accent); }
-    .slot-btn.taken { background: #f8fafc; border-color: #cbd5e1; }
-    .slot-btn.taken-mine { background: #ecfdf5; border-color: #10b981; }
-    .slot-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .slot-name { font-size: 13px; font-weight: 800; color: var(--text); }
-    .slot-type { font-size: 11px; font-weight: 600; color: var(--text-muted); }
-    .slot-owner { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
-    .owner-open { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .owner-taken { background: #0f172a; color: #ffffff; }
-    .owner-mine { background: #059669; color: #ffffff; }
-
-    /* Month Calendar */
-    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
-    .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
-    .cal-wd { text-align: center; font-size: 11px; font-weight: 800; color: var(--text-muted); padding: 4px 0; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .cal-cell {
-      min-height: 68px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 5px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      cursor: pointer;
-    }
-    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
-    .cal-cell.in-block { border-color: #94a3b8; }
-    .cal-cell.holiday-cell { background: #fffbeb; border-color: #f59e0b; }
-    .cal-cell.off-cell { background: #fff1f2; border-color: #fda4af; }
-    .cal-num { font-size: 12px; font-weight: 800; }
-    .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: auto; }
-    .cal-pill { font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: #e2e8f0; color: #0f172a; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .cal-pill.open { background: #dbeafe; color: #1e40af; }
-    .cal-pill.mine { background: #059669; color: #ffffff; }
-
-    /* Roster */
-    .roster-list { display: flex; flex-direction: column; gap: 10px; }
-    .roster-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .roster-row.current-turn { border: 2px solid var(--emerald); background: #f0fdf4; }
-    .person-info { display: flex; align-items: center; gap: 10px; min-width: 190px; }
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .roster-row.current-turn .avatar { background: var(--emerald); }
-    .person-name { font-size: 15px; font-weight: 800; }
-    .person-sub { font-size: 12px; color: var(--text-muted); }
-    .stat-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-
-    /* Admin */
-    .admin-section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .modified-day-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-alt);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .debug-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 12px;
-      border-radius: 10px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
+    .glass-backdrop {
       background: rgba(15, 23, 42, 0.58);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-panel {
+    .card {
       background: #ffffff;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 500px;
-      max-height: 90vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
     }
-    .modal-head {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 14px 16px;
-      display: flex;
+    .shift-chip {
+      transition: all 0.15s ease;
+    }
+    .shift-chip:active {
+      transform: scale(0.98);
+    }
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      transition: background 0.2s ease;
+      cursor: pointer;
     }
-    .modal-title { font-size: 16px; font-weight: 800; }
-    .modal-sub { font-size: 12px; color: #cbd5e1; }
-    .modal-close { background: transparent; border: none; color: #ffffff; font-size: 26px; line-height: 1; cursor: pointer; padding: 2px 6px; }
-    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .modal-footer { padding: 12px 16px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-alt); }
-
-    /* Toast */
-    .toast-box {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 400;
-      display: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      max-width: 92vw;
-      text-align: center;
+    .toggle-switch.active {
+      background: #4f46e5;
     }
-    .toast-box.show { display: block; }
-    .toast-box.success { background: #059669; }
-    .toast-box.error { background: #be123c; }
-
-    /* Blocking Entry Gate Overlay */
-    .entry-gate {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
-      z-index: 300;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-    .entry-gate.open { display: flex; }
-    .entry-card {
-      width: 100%;
-      max-width: 500px;
+    .toggle-switch .thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
       background: #ffffff;
-      color: var(--text);
-      border-radius: 20px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transform: translateX(3px);
+      transition: transform 0.2s ease;
     }
-    .entry-head {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 18px 20px;
+    .toggle-switch.active .thumb {
+      transform: translateX(23px);
     }
-    .entry-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .entry-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
-    .entry-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-    .gate-error {
-      display: none;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--rose-bg);
-      border: 1px solid var(--rose-border);
-      color: var(--rose);
-      font-size: 12px;
-      font-weight: 700;
+    /* Custom scrollbar for desktop polish */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
     }
-    .gate-error.show { display: block; }
-
-    .roster-manage-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-alt);
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
     }
-    .roster-manage-row.dragging { opacity: 0.55; border-style: dashed; border-color: var(--accent); }
-    .roster-pos-select {
-      width: auto;
-      min-width: 72px;
-      padding: 5px 8px;
-      font-size: 12px;
-      border-radius: 8px;
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
 
-  <!-- BLOCKING ENTRY GATE OVERLAY (#entryGateOverlay / #gateModal) -->
-  <div class="entry-gate open" id="entryGateOverlay" role="dialog" aria-modal="true" aria-labelledby="entryGateTitle" data-modal-id="gateModal">
-    <div class="entry-card" id="gateModal">
-      <div class="entry-head">
-        <div class="entry-title" id="entryGateTitle">Who Are You?</div>
-        <div class="entry-sub">Select your name from the dropdown to enter CallDraft, or choose Admin to unlock with your PIN.</div>
-      </div>
-      <div class="entry-body">
-        <form id="entryGateForm" style="display:flex;flex-direction:column;gap:12px;">
-          <div class="field" style="margin-bottom:0;">
-            <div class="field-label-row">
-              <label for="gateSelect">Select Name or Admin</label>
-              <span class="count-badge" id="gateRosterCountBadge">16 members + Admin</span>
-            </div>
-            <select id="gateSelect" required>
-              <option value="">-- Choose who you are --</option>
-            </select>
+  <!-- =========================================================
+       BLOCKING "WHO ARE YOU?" ENTRY GATE MODAL
+       ========================================================= -->
+  <div id="entryGateOverlay" class="fixed inset-0 z-50 glass-backdrop flex items-center justify-center p-4" style="display:none;">
+    <div id="gateModal" class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-blue-700 px-6 py-5 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl shadow-inner">
+            🏥
           </div>
-
-          <div class="field" id="gatePinWrap" style="display:none;margin-bottom:0;">
-            <label for="gateAdminPinInput">Admin PIN</label>
-            <input type="password" id="gateAdminPinInput" inputmode="numeric" maxlength="12" placeholder="Enter Admin PIN (default 1234)" autocomplete="current-password" />
+          <div>
+            <h2 class="text-lg font-bold tracking-tight leading-tight">Who Are You?</h2>
+            <p class="text-indigo-100 text-xs mt-0.5">VHC FA On-Call Shift Draft • Select your name to continue</p>
           </div>
-
-          <div class="gate-error" id="gateErrorMsg" role="alert"></div>
-
-          <button type="submit" class="btn btn-primary" id="entryGateSubmit" style="width:100%;">Continue to CallDraft</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Inline immediate guarantee script right after <select id="gateSelect"> -->
-  <script>
-    (function () {
-      var IMMEDIATE_ROSTER_NAMES = [
-        'AMIRA(WKE)', 'IRINA', 'DAVID', 'LANA', 'JON', 'ABDUL', 'AYAH', 'DEJA',
-        'KYE', 'EBAD', 'EMILY', 'AKBAR', 'LAUREN', 'SIMO', 'ALLIE', 'ASHLEY'
-      ];
-      window.__CALLDRAFT_DEFAULT_ROSTER_NAMES__ = IMMEDIATE_ROSTER_NAMES.slice();
-
-      function populateGateSelectImmediate(rosterItems, selectedVal) {
-        var sel = document.getElementById('gateSelect');
-        if (!sel) return;
-        var list = (Array.isArray(rosterItems) && rosterItems.length)
-          ? rosterItems
-          : IMMEDIATE_ROSTER_NAMES.map(function (name, i) { return { id: i + 1, name: name }; });
-
-        var currentVal = (selectedVal !== undefined && selectedVal !== null)
-          ? String(selectedVal)
-          : String(sel.value || '');
-
-        while (sel.firstChild) {
-          sel.removeChild(sel.firstChild);
-        }
-
-        var placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = '-- Choose who you are --';
-        sel.appendChild(placeholder);
-
-        for (var i = 0; i < list.length; i++) {
-          var item = list[i];
-          var opt = document.createElement('option');
-          var id = (item && item.id != null) ? Number(item.id) : (i + 1);
-          var name = (item && item.name) ? String(item.name) : IMMEDIATE_ROSTER_NAMES[i] || ('Member ' + (i + 1));
-          opt.value = String(id);
-          opt.textContent = '#' + (i + 1) + ' — ' + name;
-          sel.appendChild(opt);
-        }
-
-        var adminOpt = document.createElement('option');
-        adminOpt.value = '__admin__';
-        adminOpt.textContent = 'Admin (PIN required)';
-        sel.appendChild(adminOpt);
-
-        var hasMatch = false;
-        for (var j = 0; j < sel.options.length; j++) {
-          if (sel.options[j].value === currentVal && currentVal !== '') {
-            hasMatch = true;
-            break;
-          }
-        }
-        sel.value = hasMatch ? currentVal : '';
-
-        var badge = document.getElementById('gateRosterCountBadge');
-        if (badge) {
-          badge.textContent = list.length + ' members + Admin';
-        }
-      }
-
-      window.populateGateSelect = populateGateSelectImmediate;
-      populateGateSelectImmediate();
-      if (typeof window.requestAnimationFrame === 'function') {
-        window.requestAnimationFrame(function () { populateGateSelectImmediate(); });
-      }
-      setTimeout(function () { populateGateSelectImmediate(); }, 0);
-    })();
-  </script>
-
-  <!-- HEADER -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand-row">
-        <div class="brand-title">CallDraft</div>
-        <span class="sync-pill connecting" id="syncPill">
-          <span class="dot"></span>
-          <span id="syncText">Local Mode</span>
-        </span>
-      </div>
-
-      <div class="header-controls">
-        <select class="whoami-select" id="whoAmISelect" aria-label="Who am I?">
-          <option value="">Who am I? (Pick name)</option>
-        </select>
-        <button type="button" class="h-btn" id="btnSwitchUser" style="background:#0f766e;border-color:#14b8a6;">Switch / Gate</button>
-        <button type="button" class="h-btn" id="btnHeaderShare">Share</button>
-        <button type="button" class="h-btn h-btn-override" id="btnHeaderOverride" style="background:#334155;border-color:#475569;">Override: OFF</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- MAIN -->
-  <main class="main-wrap">
-
-    <!-- TURN BANNER -->
-    <section class="turn-banner" id="turnBanner">
-      <div>
-        <div class="turn-label" id="turnLabel">Current Turn</div>
-        <div class="turn-person" id="turnPersonName">Loading…</div>
-        <div class="turn-caps" id="turnCaps"></div>
-      </div>
-      <div class="turn-actions">
-        <button type="button" class="btn btn-emerald" id="btnDoneNextTurn">Done / Next Person</button>
-        <button type="button" class="btn btn-light" id="btnExportCsv">Export CSV</button>
-      </div>
-    </section>
-
-    <!-- VIEW TABS -->
-    <nav class="nav-tabs" aria-label="Main navigation">
-      <button type="button" class="tab-btn active" data-tab="list">6-Week Grid</button>
-      <button type="button" class="tab-btn" data-tab="calendar">Month Calendar</button>
-      <button type="button" class="tab-btn" data-tab="roster">Roster &amp; Rules</button>
-      <button type="button" class="tab-btn" data-tab="admin">Admin</button>
-    </nav>
-
-    <!-- VIEW 1: 6-WEEK GRID -->
-    <section class="view-panel active" id="view-list">
-      <div class="filter-bar" id="weekFilterBar"></div>
-      <div class="days-grid" id="daysGrid"></div>
-    </section>
-
-    <!-- VIEW 2: MONTH CALENDAR -->
-    <section class="view-panel" id="view-calendar">
-      <div class="card">
-        <div class="cal-header">
-          <button type="button" class="btn btn-light btn-sm" id="btnCalPrev">&larr; Prev</button>
-          <div style="font-size:17px;font-weight:800;" id="calMonthTitle">Month Year</div>
-          <button type="button" class="btn btn-light btn-sm" id="btnCalNext">Next &rarr;</button>
         </div>
-        <div class="cal-weekdays">
-          <div class="cal-wd">Sun</div><div class="cal-wd">Mon</div><div class="cal-wd">Tue</div>
-          <div class="cal-wd">Wed</div><div class="cal-wd">Thu</div><div class="cal-wd">Fri</div><div class="cal-wd">Sat</div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
       </div>
-    </section>
 
-    <!-- VIEW 3: ROSTER & RULES -->
-    <section class="view-panel" id="view-roster">
-      <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+      <form id="gateForm" class="p-6 space-y-4">
         <div>
-          <div class="card-title" style="margin-bottom:2px;">Team Roster &amp; Call Requirements</div>
-          <div class="card-sub" style="margin-bottom:0;">5 regular shift caps + separate Holiday Quota (Holiday shifts do NOT count toward regular totals or caps).</div>
-        </div>
-        <button type="button" class="btn btn-indigo btn-sm" id="btnRosterRotate">Rotate Schedule (+6 Wks)</button>
-      </div>
-      <div class="roster-list" id="rosterList"></div>
-    </section>
-
-    <!-- VIEW 4: ADMIN -->
-    <section class="view-panel" id="view-admin">
-      <!-- PIN LOCK -->
-      <div class="card" id="adminLockCard" style="max-width:420px;margin:0 auto 14px;text-align:center;">
-        <div class="card-title">Admin Access Locked</div>
-        <div class="card-sub">Enter the Admin PIN to manage rules, holidays, assignments, and rotation. Default PIN: <strong>1234</strong></div>
-        <form id="adminUnlockForm" style="display:flex;flex-direction:column;gap:10px;">
-          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" placeholder="Enter PIN (1234)" style="text-align:center;font-size:20px;letter-spacing:0.2em;" required />
-          <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Admin</button>
-        </form>
-      </div>
-
-      <!-- UNLOCKED ADMIN -->
-      <div id="adminUnlockedWrap" style="display:none;">
-        <div class="card">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
-            <div class="card-title" style="margin-bottom:0;">Admin Controls</div>
-            <button type="button" class="btn btn-light btn-sm" id="btnLockAdmin">Lock Admin</button>
-          </div>
-          <div class="admin-section-grid">
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <label class="checkbox-card" style="background:var(--amber-bg);border-color:var(--amber-border);">
-                <span style="color:#78350f;">Admin Override (bypass turn &amp; caps)</span>
-                <input type="checkbox" id="adminOverrideCheck" />
-              </label>
-              <label class="checkbox-card">
-                <span>Auto-advance turn after claiming a shift</span>
-                <input type="checkbox" id="adminAutoAdvanceCheck" />
-              </label>
-              <label class="checkbox-card" style="background:var(--indigo-bg);border-color:var(--indigo-border);">
-                <span style="color:#312e81;">Turn-Based Self-Only (must pick "Who am I?" &amp; own turn)</span>
-                <input type="checkbox" id="adminSelfOnlyCheck" />
-              </label>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;">
-              <button type="button" class="btn btn-indigo" id="btnAdminRotate">Rotate Schedule 16&rarr;1 &amp; +6 Weeks</button>
-              <button type="button" class="btn btn-amber" id="btnResetAmiraDec20">Reset to Amira &amp; Dec 20</button>
-              <div class="field" style="margin-bottom:0;">
-                <label for="adminStartDateInput">6-Week Block Start Date</label>
-                <div style="display:flex;gap:8px;">
-                  <input type="date" id="adminStartDateInput" />
-                  <button type="button" class="btn btn-dark btn-sm" id="btnApplyStartDate">Set</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- HOLIDAY DAY PRESETS -->
-        <div class="card">
-          <div class="card-title">Holiday Day Presets (8-Hour &amp; 24-Hour Only)</div>
-          <div class="card-sub">Mark any day in the 6-week block as a Holiday with either an 8-Hour Shift or 24-Hour Shift.</div>
-          <div class="grid-2" style="align-items:end;margin-bottom:10px;">
-            <div class="field" style="margin-bottom:0;">
-              <label for="adminHolidayDate">Target Date</label>
-              <select id="adminHolidayDate"></select>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;" id="adminHolidayPresets"></div>
-          </div>
-          <div id="adminModifiedDaysList" style="display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
-
-        <!-- DIRECT ASSIGNMENT -->
-        <div class="card">
-          <div class="card-title">Direct Shift Assignment</div>
-          <div class="grid-3" style="align-items:end;">
-            <div class="field" style="margin-bottom:0;">
-              <label for="adminAssignDate">Date</label>
-              <select id="adminAssignDate"></select>
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="adminAssignShift">Shift</label>
-              <select id="adminAssignShift"></select>
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="adminAssignPerson">Person</label>
-              <select id="adminAssignPerson"></select>
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnAdminAssign">Assign Shift</button>
-            <button type="button" class="btn btn-light btn-sm" id="btnAdminClearShift">Clear Shift</button>
-          </div>
-        </div>
-
-        <!-- HOLIDAY QUOTA ASSIGNER -->
-        <div class="card">
-          <div class="card-title">Assign Holiday Quota (Separate From Regular Caps)</div>
-          <div class="card-sub">Holiday shifts count against Holiday Quota only—never against Evening, Robotic Evening, Nights, Weekends, or Robotic Sat &amp; Sun.</div>
-          <div class="grid-3" style="align-items:end;">
-            <div class="field" style="margin-bottom:0;">
-              <label for="adminHolidayQuotaPerson">Person</label>
-              <select id="adminHolidayQuotaPerson"></select>
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="adminHolidayQuotaCount">Holiday Quota (maxHoliday)</label>
-              <input type="number" id="adminHolidayQuotaCount" min="0" max="20" value="1" />
-            </div>
-            <button type="button" class="btn btn-amber" id="btnSaveHolidayQuota">Save Holiday Quota</button>
-          </div>
-        </div>
-
-        <!-- ROSTER MANAGEMENT (ADD / REMOVE / REORDER ANYWHERE) -->
-        <div class="card">
-          <div class="card-title">Roster Management (Add, Remove &amp; Reorder)</div>
-          <div class="card-sub">Add a team member at any position, move anyone up/down or to a specific # slot, or remove someone and clean/reassign their shifts.</div>
-          <form id="adminAddPersonForm" class="grid-3" style="align-items:end;margin-bottom:12px;">
-            <div class="field" style="margin-bottom:0;">
-              <label for="addPersonName">New Person Name</label>
-              <input type="text" id="addPersonName" placeholder="e.g. JORDAN" required />
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="addPersonPosition">Position (#1–N)</label>
-              <select id="addPersonPosition"></select>
-            </div>
-            <button type="submit" class="btn btn-emerald">Add Person</button>
-          </form>
-          <div id="adminRosterManageList" style="display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
-
-        <!-- STATUS / DEBUG BAR -->
-        <div class="card">
-          <div class="card-title">Storage &amp; State Debug Bar</div>
-          <div class="debug-box" id="adminDebugBox">Initializing…</div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- MODAL: EDIT RULES -->
-  <div class="modal-backdrop" id="editRulesModal">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <div>
-          <div class="modal-title" id="editRulesTitle">Edit Call Requirements</div>
-          <div class="modal-sub" id="editRulesSub">Turn #1</div>
-        </div>
-        <button type="button" class="modal-close" data-close-modal="editRulesModal">&times;</button>
-      </div>
-      <form id="editRulesForm">
-        <div class="modal-body">
-          <input type="hidden" id="editPersonId" />
-          <div class="grid-2">
-            <div class="field">
-              <label for="editPersonName">Display Name</label>
-              <input type="text" id="editPersonName" required />
-            </div>
-            <div class="field">
-              <label for="editPersonInitials">Initials</label>
-              <input type="text" id="editPersonInitials" maxlength="6" required />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="editMaxEvening">Evening (6h)</label>
-              <input type="number" id="editMaxEvening" min="0" max="50" required />
-            </div>
-            <div class="field">
-              <label for="editMaxEveRobot">Robotic Evening (6h)</label>
-              <input type="number" id="editMaxEveRobot" min="0" max="50" required />
-            </div>
-            <div class="field">
-              <label for="editMaxNight">Nights (8h)</label>
-              <input type="number" id="editMaxNight" min="0" max="50" required />
-            </div>
-            <div class="field">
-              <label for="editMaxWeekend">Weekends (24h)</label>
-              <input type="number" id="editMaxWeekend" min="0" max="50" required />
-            </div>
-            <div class="field">
-              <label for="editMaxWkndRobot">Robotic Sat &amp; Sun (8h)</label>
-              <input type="number" id="editMaxWkndRobot" min="0" max="50" required />
-            </div>
-            <div class="field">
-              <label for="editMaxHoliday">Holiday Quota (Separate)</label>
-              <input type="number" id="editMaxHoliday" min="0" max="50" required />
-            </div>
-          </div>
-          <label class="checkbox-card">
-            <span>No Back-to-Back Days</span>
-            <input type="checkbox" id="editNoB2B" />
+          <label for="gateSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Team Member or Admin
           </label>
-          <div class="field">
-            <label for="editNote">Custom Rule Note</label>
-            <textarea id="editNote" rows="2" placeholder="Optional preferences"></textarea>
-          </div>
+          <select id="gateSelect" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
+            <option value="">-- Choose who you are --</option>
+            <option value="1">#1 — AMIRA(WKE)</option>
+            <option value="2">#2 — IRINA</option>
+            <option value="3">#3 — DAVID</option>
+            <option value="4">#4 — LANA</option>
+            <option value="5">#5 — JON</option>
+            <option value="6">#6 — ABDUL</option>
+            <option value="7">#7 — AYAH</option>
+            <option value="8">#8 — DEJA</option>
+            <option value="9">#9 — KYE</option>
+            <option value="10">#10 — EBAD</option>
+            <option value="11">#11 — EMILY</option>
+            <option value="12">#12 — AKBAR</option>
+            <option value="13">#13 — LAUREN</option>
+            <option value="14">#14 — SIMO</option>
+            <option value="15">#15 — ALLIE</option>
+            <option value="16">#16 — ASHLEY</option>
+            <option value="__admin__">Admin (PIN required)</option>
+          </select>
+          <script>
+            (function () {
+              var DEFAULT_ROSTER_NAMES = [
+                'AMIRA(WKE)', 'IRINA', 'DAVID', 'LANA', 'JON', 'ABDUL', 'AYAH', 'DEJA',
+                'KYE', 'EBAD', 'EMILY', 'AKBAR', 'LAUREN', 'SIMO', 'ALLIE', 'ASHLEY'
+              ];
+              var sel = document.getElementById('gateSelect');
+              if (!sel) return;
+              var prev = sel.value;
+              sel.innerHTML = '';
+              var opt0 = document.createElement('option');
+              opt0.value = '';
+              opt0.textContent = '-- Choose who you are --';
+              sel.appendChild(opt0);
+              for (var i = 0; i < DEFAULT_ROSTER_NAMES.length; i++) {
+                var o = document.createElement('option');
+                o.value = String(i + 1);
+                o.textContent = '#' + (i + 1) + ' — ' + DEFAULT_ROSTER_NAMES[i];
+                sel.appendChild(o);
+              }
+              var adminOpt = document.createElement('option');
+              adminOpt.value = '__admin__';
+              adminOpt.textContent = 'Admin (PIN required)';
+              sel.appendChild(adminOpt);
+              if (prev) sel.value = prev;
+            })();
+          </script>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-close-modal="editRulesModal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Rules</button>
+
+        <div id="gatePinWrap" style="display:none;" class="space-y-1.5">
+          <label for="gatePinInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Admin PIN
+          </label>
+          <input id="gatePinInput" type="password" inputmode="numeric" placeholder="Enter PIN (default: 1234)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition" />
         </div>
+
+        <div id="gateError" style="display:none;" class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700"></div>
+
+        <button type="submit" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold py-3 text-sm shadow-sm hover:shadow transition">
+          Enter CallDraft
+        </button>
+
+        <p class="text-[11px] text-center text-slate-400">
+          Your selection is saved locally on this device only. No IP addresses are stored.
+        </p>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: DAY SHEET -->
-  <div class="modal-backdrop" id="daySheetModal">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <div>
-          <div class="modal-title" id="daySheetTitle">Date</div>
-          <div class="modal-sub" id="daySheetSub">Tap a shift to claim or clear</div>
+  <!-- =========================================================
+       TOAST / MESSAGE BOX (NO alert() OR confirm())
+       ========================================================= -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none space-y-2"></div>
+
+  <!-- =========================================================
+       STICKY HEADER
+       ========================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          CD
         </div>
-        <button type="button" class="modal-close" data-close-modal="daySheetModal">&times;</button>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">CallDraft</h1>
+            <span id="blockRangeBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Dec 20 – Jan 30
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">VHC FA On-Call Shift Draft • 6-Week Block</p>
+        </div>
       </div>
-      <div class="modal-body" id="daySheetBody"></div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-light" data-close-modal="daySheetModal">Close</button>
+
+      <!-- Status & Switch -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="activeTurnPill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Turn: #1 AMIRA(WKE)</span>
+        </div>
+
+        <button id="switchUserBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+          <span id="currentUserLabel">Switch / Gate</span>
+        </button>
       </div>
     </div>
-  </div>
 
-  <!-- MODAL: SHARE -->
-  <div class="modal-backdrop" id="shareModal">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <div>
-          <div class="modal-title">Share Draft Status</div>
-          <div class="modal-sub" id="shareSyncSub">Local / Cloud</div>
-        </div>
-        <button type="button" class="modal-close" data-close-modal="shareModal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="field">
-          <label for="shareLinkInput">Current URL</label>
-          <input type="text" id="shareLinkInput" readonly />
-        </div>
-        <button type="button" class="btn btn-primary" id="btnCopyShareLink">Copy Link</button>
-        <div class="field" style="margin-top:6px;">
-          <label for="shareTextInput">"Your Turn" Text</label>
-          <textarea id="shareTextInput" rows="3" readonly></textarea>
-        </div>
-        <button type="button" class="btn btn-emerald" id="btnCopyTurnText">Copy Turn Text</button>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-light" data-close-modal="shareModal">Close</button>
+    <!-- Segmented Tab Navigation -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex items-center justify-between gap-3">
+      <nav class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto" aria-label="Tabs">
+        <button data-tab="calendar" class="tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+          Calendar
+        </button>
+        <button data-tab="roster" class="tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+          Draft Order
+        </button>
+        <button data-tab="admin" class="tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+          Admin
+        </button>
+      </nav>
+      <div id="storageBadge" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span>Local Sync Active</span>
       </div>
     </div>
-  </div>
+  </header>
 
-  <!-- TOAST -->
-  <div class="toast-box" id="toastBox"></div>
+  <!-- =========================================================
+       MAIN CONTENT
+       ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
+    <!-- MOBILE DATE RANGE BADGE -->
+    <div class="sm:hidden flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2">
+      <span class="text-xs font-semibold text-indigo-800" id="blockRangeBadgeMobile">Dec 20, 2026 – Jan 30, 2027</span>
+      <span class="text-[11px] font-medium text-indigo-600">42 Days</span>
+    </div>
+
+    <!-- =======================================================
+         TAB 1: CALENDAR VIEW
+         ======================================================= -->
+    <section id="tab-calendar" class="space-y-4">
+      <!-- Legend -->
+      <div class="card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">FA Evening 5–11p</span>
+          <span class="px-2.5 py-1 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200">Robot Eve 5–11p</span>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">FA Night 11p–6:30a</span>
+          <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Wknd Robot 6:30a–3p</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Wknd 24h FA</span>
+          <span class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200">Holiday (8h + 24h)</span>
+        </div>
+        <button id="advanceTurnBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+          Next Turn →
+        </button>
+      </div>
+
+      <!-- 6-Week Calendar Grid -->
+      <div id="calendarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-3"></div>
+    </section>
+
+    <!-- =======================================================
+         TAB 2: DRAFT ORDER & QUOTAS
+         ======================================================= -->
+    <section id="tab-roster" class="space-y-4" style="display:none;">
+      <div class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Draft Order & Remaining Quotas</h2>
+            <p class="text-xs text-slate-500">Live count of drafted shifts versus assigned quotas across the 6-week block.</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">16 Active</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold">#</th>
+                <th class="px-4 py-3 font-semibold">Team Member</th>
+                <th class="px-3 py-3 font-semibold text-center">FA Eve</th>
+                <th class="px-3 py-3 font-semibold text-center">Rob Eve</th>
+                <th class="px-3 py-3 font-semibold text-center">Night</th>
+                <th class="px-3 py-3 font-semibold text-center">Wknd 24h</th>
+                <th class="px-3 py-3 font-semibold text-center">Wknd Rob</th>
+                <th class="px-3 py-3 font-semibold text-center text-purple-700">Holiday</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 3: ADMIN PANEL
+         ======================================================= -->
+    <section id="tab-admin" class="space-y-5" style="display:none;">
+      <!-- Admin Lock Notice -->
+      <div id="adminLockedCard" class="card p-8 text-center max-w-md mx-auto">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-3">
+          🔒
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">Admin Access Required</h2>
+        <p class="text-xs text-slate-500 mt-1 mb-4">Use the Switch / Gate button and select <strong>Admin (PIN required)</strong> to unlock full controls.</p>
+        <button id="openGateForAdminBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+          Open Entry Gate
+        </button>
+      </div>
+
+      <!-- Unlocked Admin Content -->
+      <div id="adminUnlockedContent" class="space-y-5" style="display:none;">
+
+        <!-- 1. 6-Week Shift Coverage & Allocation Tracker -->
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">6-Week Shift Coverage & Allocation Tracker</h2>
+              <p class="text-xs text-slate-500">Tracks budgeted quotas against available shifts across the 42-day block (Holiday tracked separately).</p>
+            </div>
+            <div id="coverageStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Checking...
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Quota Allocation Progress -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-slate-600">Quota Allocation (Budgeted / Available)</span>
+                <span id="quotaAllocPct" class="text-slate-900 text-sm font-bold">0%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+                <div id="quotaAllocBar" class="h-full rounded-full bg-indigo-600 transition-all duration-300" style="width:0%"></div>
+              </div>
+              <p id="quotaAllocDetail" class="text-[11px] text-slate-500">0 of 0 regular shifts budgeted</p>
+            </div>
+
+            <!-- Drafted/Filled Progress -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-slate-600">Drafted / Filled (Assigned / Available)</span>
+                <span id="draftFilledPct" class="text-slate-900 text-sm font-bold">0%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+                <div id="draftFilledBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+              </div>
+              <p id="draftFilledDetail" class="text-[11px] text-slate-500">0 of 0 regular shifts filled</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider border-y border-slate-200">
+                <tr>
+                  <th class="px-3 py-2.5 font-semibold">Shift Category</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Available</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Budgeted</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Drafted</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Quota %</th>
+                </tr>
+              </thead>
+              <tbody id="coverageBreakdownBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Schedule Controls & Settings -->
+        <div class="card p-5 space-y-4">
+          <h2 class="text-base font-bold text-slate-900">Schedule & Draft Controls</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="adminStartDate" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Block Start Date</label>
+              <input id="adminStartDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-500 outline-none" />
+            </div>
+            <div class="flex items-end">
+              <button id="rotateScheduleBtn" type="button" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-xs">
+                Rotate 16→1 & +6 Weeks (Zero Caps)
+              </button>
+            </div>
+            <div class="flex items-end">
+              <button id="resetDefaultBtn" type="button" class="w-full px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                Reset to Amira & Dec 20
+              </button>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2">
+              <div>
+                <div class="text-xs font-semibold text-slate-800">Self-Only Draft</div>
+                <div class="text-[10px] text-slate-500">Enforce active turn</div>
+              </div>
+              <button id="selfOnlyToggle" type="button" class="toggle-switch" aria-label="Toggle Self-Only Draft">
+                <span class="thumb"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Roster Management -->
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Roster Management</h2>
+              <p class="text-xs text-slate-500">Add team members at any position, reorder up/down, jump to #, or remove with automatic assignment cleanup.</p>
+            </div>
+          </div>
+
+          <!-- Add Person Form -->
+          <form id="addPersonForm" class="flex flex-wrap items-end gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div class="flex-1 min-w-[160px]">
+              <label for="newPersonName" class="block text-[11px] font-semibold text-slate-500 mb-1">Name</label>
+              <input id="newPersonName" type="text" placeholder="e.g. ALEX" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-indigo-500" />
+            </div>
+            <div class="w-24">
+              <label for="newPersonPos" class="block text-[11px] font-semibold text-slate-500 mb-1">Position #</label>
+              <input id="newPersonPos" type="number" min="1" value="17" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-indigo-500" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              + Add Member
+            </button>
+          </form>
+
+          <div id="adminRosterList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="mt-auto py-4 text-center text-[11px] text-slate-400">
+    CallDraft • VHC FA On-Call Shift Draft • Local & Firestore-ready single-file application
+  </footer>
+
+  <!-- =========================================================
+       APPLICATION LOGIC
+       ========================================================= -->
   <script>
     (function () {
       'use strict';
 
       var DEFAULT_START_DATE = '2026-12-20';
       var BLOCK_DAYS = 42;
-      var STORAGE_KEY = 'vhc_fa_calldraft_v4';
-      var WHOAMI_KEY = 'vhc_fa_calldraft_whoami_v4';
-
-      // Top-level 16-person roster constant
+      var STORAGE_KEY = 'calldraft_vhc_fa_state_v5';
+      var ADMIN_PIN_DEFAULT = '1234';
       var DEFAULT_ROSTER_NAMES = [
         'AMIRA(WKE)', 'IRINA', 'DAVID', 'LANA', 'JON', 'ABDUL', 'AYAH', 'DEJA',
         'KYE', 'EBAD', 'EMILY', 'AKBAR', 'LAUREN', 'SIMO', 'ALLIE', 'ASHLEY'
       ];
 
-      // Optional Firebase config (safe fallback if offline or blocked)
-      var firebaseConfig = {
-        apiKey: 'AIzaSyC31IDRO7RtmK81z-wdaMcskhMePVAu7co',
-        authDomain: 'vhc-fa-call.firebaseapp.com',
-        projectId: 'vhc-fa-call',
-        storageBucket: 'vhc-fa-call.firebasestorage.app',
-        messagingSenderId: '553360009458',
-        appId: '1:553360009458:web:800b497a53f2d96fa4086b',
-        measurementId: 'G-KD6G63GPPN'
+      // Pre-marked holidays for the default Dec 20, 2026 block
+      var DEFAULT_HOLIDAYS = {
+        '2026-12-25': true, // Christmas Day
+        '2027-01-01': true, // New Year's Day
+        '2027-01-18': true  // MLK Day
       };
 
-      var db = null;
-      var docRef = null;
-      var storageMode = 'memory';
-      var cloudStatus = 'Local Only';
+      // Runtime session state & defensive storage fallback
       var memoryFallback = null;
-
-      var WEEKDAY_SLOTS = [
-        { key: 'evening',   name: 'Evening (6h)',          short: 'Eve',      capKey: 'maxEvening',   isHoliday: false },
-        { key: 'eve_robot', name: 'Robotic Evening (6h)',  short: 'Eve Rob',  capKey: 'maxEveRobot',  isHoliday: false },
-        { key: 'night',     name: 'Nights (8h)',           short: 'Night',    capKey: 'maxNight',     isHoliday: false }
-      ];
-
-      var WEEKEND_SLOTS = [
-        { key: 'weekend',    name: 'Weekends (24h)',          short: 'Wknd',     capKey: 'maxWeekend',   isHoliday: false },
-        { key: 'wknd_robot', name: 'Robotic Sat & Sun (8h)',  short: 'Wknd Rob', capKey: 'maxWkndRobot', isHoliday: false }
-      ];
-
-      // Strictly two Holiday options: 8-Hour Shift and 24-Hour Shift
-      var HOLIDAY_SLOTS = [
-        { key: 'holiday_8h',  name: 'Holiday 8-Hour Shift',  short: 'Hol 8h',  capKey: 'maxHoliday', isHoliday: true },
-        { key: 'holiday_24h', name: 'Holiday 24-Hour Shift', short: 'Hol 24h', capKey: 'maxHoliday', isHoliday: true }
-      ];
-
-      var HOLIDAY_PRESETS = {
-        only_8h:  { label: 'Holiday: 8-Hour Shift',  enabledKeys: ['holiday_8h'] },
-        only_24h: { label: 'Holiday: 24-Hour Shift', enabledKeys: ['holiday_24h'] }
-      };
-
-      function makeInitials(name) {
-        var clean = String(name || '').replace(/\(.*?\)/g, '').trim();
-        return clean.slice(0, 3).toUpperCase() || 'FA';
-      }
+      var gateDismissed = false;
+      var isAdminSession = false;
+      var activeUserId = null;
+      var activeTab = 'calendar';
 
       function createDefaultPeople() {
+        var quotas = [
+          { maxEvening: 2, maxEveRobot: 1, maxNight: 2, maxWeekend: 1, maxWkndRobot: 1, maxHoliday: 1 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 1, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 1, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 1, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 1, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 1, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 0, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 0, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 0, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 2, maxWeekend: 1, maxWkndRobot: 0, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 1, maxWeekend: 0, maxWkndRobot: 1, maxHoliday: 0 },
+          { maxEvening: 2, maxEveRobot: 2, maxNight: 1, maxWeekend: 0, maxWkndRobot: 1, maxHoliday: 0 },
+          { maxEvening: 1, maxEveRobot: 1, maxNight: 2, maxWeekend: 0, maxWkndRobot: 1, maxHoliday: 1 },
+          { maxEvening: 1, maxEveRobot: 1, maxNight: 2, maxWeekend: 0, maxWkndRobot: 1, maxHoliday: 1 },
+          { maxEvening: 1, maxEveRobot: 1, maxNight: 2, maxWeekend: 0, maxWkndRobot: 1, maxHoliday: 1 },
+          { maxEvening: 1, maxEveRobot: 1, maxNight: 2, maxWeekend: 1, maxWkndRobot: 1, maxHoliday: 2 }
+        ];
         return DEFAULT_ROSTER_NAMES.map(function (name, idx) {
+          var q = quotas[idx] || { maxEvening: 0, maxEveRobot: 0, maxNight: 0, maxWeekend: 0, maxWkndRobot: 0, maxHoliday: 0 };
           return {
             id: idx + 1,
             name: name,
-            initials: makeInitials(name),
-            maxEvening: 3,
-            maxEveRobot: 3,
-            maxNight: 3,
-            maxWeekend: 2,
-            maxWkndRobot: 2,
-            maxHoliday: 1,
-            noBackToBack: true,
-            note: ''
+            maxEvening: q.maxEvening,
+            maxEveRobot: q.maxEveRobot,
+            maxNight: q.maxNight,
+            maxWeekend: q.maxWeekend,
+            maxWkndRobot: q.maxWkndRobot,
+            maxHoliday: q.maxHoliday
           };
         });
       }
 
-      function createInitialState() {
+      function createDefaultState() {
         return {
           startDate: DEFAULT_START_DATE,
           people: createDefaultPeople(),
           currentTurnIndex: 0,
-          autoAdvance: false,
           selfOnlyDraft: true,
           adminOverride: false,
-          adminPin: '1234',
+          adminPin: ADMIN_PIN_DEFAULT,
           schedule: {},
-          dayOverrides: {},
-          lastAction: 'Initial state (Amira #1, Dec 20, 2026)',
-          updatedAt: Date.now()
+          dayOverrides: JSON.parse(JSON.stringify(DEFAULT_HOLIDAYS))
         };
       }
 
       function normalizeState(raw) {
-        var base = createInitialState();
-        if (!raw || typeof raw !== 'object') return base;
-        var hasValidPeople = Array.isArray(raw.people) && raw.people.length > 0;
-        var st = {
-          startDate: typeof raw.startDate === 'string' && raw.startDate ? raw.startDate : DEFAULT_START_DATE,
-          people: hasValidPeople ? raw.people : createDefaultPeople(),
-          currentTurnIndex: typeof raw.currentTurnIndex === 'number' && raw.currentTurnIndex >= 0 ? raw.currentTurnIndex : 0,
-          autoAdvance: !!raw.autoAdvance,
+        if (!raw || typeof raw !== 'object') raw = createDefaultState();
+        var people = Array.isArray(raw.people) && raw.people.length ? raw.people.map(function (p, i) {
+          return {
+            id: Number(p.id) || (i + 1),
+            name: (typeof p.name === 'string' && p.name.trim()) ? p.name.trim() : (DEFAULT_ROSTER_NAMES[i] || ('Member ' + (i + 1))),
+            maxEvening: Number(p.maxEvening) || 0,
+            maxEveRobot: Number(p.maxEveRobot) || 0,
+            maxNight: Number(p.maxNight) || 0,
+            maxWeekend: Number(p.maxWeekend) || 0,
+            maxWkndRobot: Number(p.maxWkndRobot) || 0,
+            maxHoliday: Number(p.maxHoliday) || 0
+          };
+        }) : createDefaultPeople();
+
+        var turnIdx = (typeof raw.currentTurnIndex === 'number' && raw.currentTurnIndex >= 0) ? (raw.currentTurnIndex % people.length) : 0;
+        var normalized = {
+          startDate: (typeof raw.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.startDate)) ? raw.startDate : DEFAULT_START_DATE,
+          people: people,
+          currentTurnIndex: turnIdx,
           selfOnlyDraft: typeof raw.selfOnlyDraft === 'boolean' ? raw.selfOnlyDraft : true,
           adminOverride: !!raw.adminOverride,
-          adminPin: typeof raw.adminPin === 'string' && raw.adminPin ? raw.adminPin : '1234',
-          schedule: raw.schedule && typeof raw.schedule === 'object' ? raw.schedule : {},
-          dayOverrides: raw.dayOverrides && typeof raw.dayOverrides === 'object' ? raw.dayOverrides : {},
-          lastAction: typeof raw.lastAction === 'string' ? raw.lastAction : base.lastAction,
-          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
+          adminPin: (typeof raw.adminPin === 'string' && raw.adminPin.trim()) ? raw.adminPin.trim() : ADMIN_PIN_DEFAULT,
+          schedule: (raw.schedule && typeof raw.schedule === 'object') ? raw.schedule : {},
+          dayOverrides: (raw.dayOverrides && typeof raw.dayOverrides === 'object') ? raw.dayOverrides : JSON.parse(JSON.stringify(DEFAULT_HOLIDAYS))
         };
-        st.people = st.people.map(function (p, i) {
-          var safeObj = p && typeof p === 'object' ? p : {};
-          var fallbackName = DEFAULT_ROSTER_NAMES[i] || ('Member ' + (i + 1));
-          var cleanName = typeof safeObj.name === 'string' && safeObj.name.trim() ? safeObj.name.trim() : fallbackName;
-          return {
-            id: Number(safeObj.id) || (i + 1),
-            name: cleanName,
-            initials: typeof safeObj.initials === 'string' && safeObj.initials.trim() ? safeObj.initials.trim() : makeInitials(cleanName),
-            maxEvening: typeof safeObj.maxEvening === 'number' ? safeObj.maxEvening : 3,
-            maxEveRobot: typeof safeObj.maxEveRobot === 'number' ? safeObj.maxEveRobot : 3,
-            maxNight: typeof safeObj.maxNight === 'number' ? safeObj.maxNight : 3,
-            maxWeekend: typeof safeObj.maxWeekend === 'number' ? safeObj.maxWeekend : 2,
-            maxWkndRobot: typeof safeObj.maxWkndRobot === 'number' ? safeObj.maxWkndRobot : 2,
-            maxHoliday: typeof safeObj.maxHoliday === 'number' ? safeObj.maxHoliday : 1,
-            noBackToBack: typeof safeObj.noBackToBack === 'boolean' ? safeObj.noBackToBack : true,
-            note: typeof safeObj.note === 'string' ? safeObj.note : ''
-          };
-        });
-        if (!st.people.length) st.people = createDefaultPeople();
-        st.currentTurnIndex = st.currentTurnIndex % st.people.length;
-        return st;
+        if (typeof populateGateSelect === 'function') populateGateSelect(normalized.people);
+        return normalized;
       }
 
-      function loadLocalState() {
+      function loadState() {
         try {
-          var raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            storageMode = 'localStorage';
-            return normalizeState(JSON.parse(raw));
-          }
-        } catch (e) {
-          storageMode = 'memory (localStorage blocked)';
-        }
-        return memoryFallback ? normalizeState(memoryFallback) : createInitialState();
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return normalizeState(JSON.parse(raw));
+        } catch (e) {}
+        if (memoryFallback) return normalizeState(memoryFallback);
+        return createDefaultState();
       }
 
-      function saveLocalState(st) {
-        memoryFallback = st;
+      function saveState() {
         try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-          storageMode = 'localStorage';
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          storageMode = 'memory (localStorage blocked)';
+          memoryFallback = JSON.parse(JSON.stringify(state));
         }
       }
 
-      function loadWhoAmI() {
-        try {
-          var v = window.localStorage.getItem(WHOAMI_KEY);
-          return v ? Number(v) : null;
-        } catch (e) {
-          return null;
-        }
+      var state = loadState();
+
+      // Toast notifications (never use alert/confirm)
+      function showToast(msg, type) {
+        var container = document.getElementById('toastContainer');
+        if (!container) return;
+        var el = document.createElement('div');
+        var colors = type === 'error'
+          ? 'bg-rose-600 text-white border-rose-700'
+          : (type === 'success' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-900 text-white border-slate-800');
+        el.className = 'pointer-events-auto rounded-xl border px-4 py-2.5 text-xs font-semibold shadow-lg transition-all duration-300 ' + colors;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+        }, 2800);
       }
 
-      function saveWhoAmI(id) {
-        try {
-          if (id) window.localStorage.setItem(WHOAMI_KEY, String(id));
-          else window.localStorage.removeItem(WHOAMI_KEY);
-        } catch (e) { /* ignore */ }
-      }
-
-      // Initialize state immediately before any render
-      var state = normalizeState(loadLocalState());
-      var whoAmIId = loadWhoAmI();
-      var activeTab = 'list';
-      var weekFilter = 'all';
-      var adminUnlocked = false;
-      var gateSatisfiedThisSession = false;
-      var draggedPersonId = null;
-      var toastTimer = null;
-
-      function parseDateKey(key) {
-        var parts = String(key || DEFAULT_START_DATE).split('-');
+      // Date helpers
+      function parseDate(iso) {
+        var parts = iso.split('-');
         return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       }
-      function toDateKey(d) {
-        var y = d.getFullYear();
+      function toISO(d) {
         var m = String(d.getMonth() + 1).padStart(2, '0');
         var day = String(d.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + day;
+        return d.getFullYear() + '-' + m + '-' + day;
       }
-      function addDays(d, n) {
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+      function addDays(iso, days) {
+        var d = parseDate(iso);
+        d.setDate(d.getDate() + days);
+        return toISO(d);
       }
-      function formatShortDate(key) {
-        return parseDateKey(key).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      function fmtShort(iso) {
+        var d = parseDate(iso);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       }
-      function isWeekendKey(key) {
-        var dow = parseDateKey(key).getDay();
-        return dow === 0 || dow === 6;
+      function fmtDayName(iso) {
+        return parseDate(iso).toLocaleDateString('en-US', { weekday: 'short' });
       }
-      function getBlockDates() {
-        var start = parseDateKey(state.startDate);
-        var list = [];
-        for (var i = 0; i < BLOCK_DAYS; i++) {
-          list.push(toDateKey(addDays(start, i)));
+      function getSlotsForDate(iso) {
+        if (state.dayOverrides && state.dayOverrides[iso]) {
+          return [
+            { key: 'holiday8', label: 'Holiday (8 hr)', cat: 'holiday', cls: 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100' },
+            { key: 'holiday24', label: 'Holiday (24 hr)', cat: 'holiday', cls: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200 hover:bg-fuchsia-100' }
+          ];
         }
-        return list;
-      }
-
-      var calViewDate = parseDateKey(state.startDate);
-      var activeDaySheetKey = null;
-      var adminAssignDate = state.startDate;
-      var adminHolidayDate = state.startDate;
-
-      function findPerson(id) {
-        return state.people.find(function (p) { return Number(p.id) === Number(id); }) || null;
-      }
-      function getCurrentPerson() {
-        if (!state.people.length) return null;
-        return state.people[state.currentTurnIndex % state.people.length];
-      }
-
-      function getSlotsForDate(dateKey) {
-        var ov = state.dayOverrides[dateKey];
-        if (ov && ov.mode === 'off') return [];
-        if (ov && ov.mode === 'holiday' && Array.isArray(ov.enabledKeys)) {
-          return HOLIDAY_SLOTS.filter(function (s) { return ov.enabledKeys.indexOf(s.key) !== -1; });
+        var dow = parseDate(iso).getDay();
+        if (dow === 0 || dow === 6) {
+          return [
+            { key: 'wkndRobot', label: 'Wknd Robot 6:30a–3p', cat: 'wkndRobot', cls: 'bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-100' },
+            { key: 'weekend', label: 'Wknd 24h FA', cat: 'weekend', cls: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' }
+          ];
         }
-        if (ov && ov.mode === 'custom' && Array.isArray(ov.enabledKeys)) {
-          var all = WEEKDAY_SLOTS.concat(WEEKEND_SLOTS).concat(HOLIDAY_SLOTS);
-          return all.filter(function (s) { return ov.enabledKeys.indexOf(s.key) !== -1; });
-        }
-        return isWeekendKey(dateKey) ? WEEKEND_SLOTS : WEEKDAY_SLOTS;
+        return [
+          { key: 'evening', label: 'FA Evening 5–11p', cat: 'evening', cls: 'bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100' },
+          { key: 'eveRobot', label: 'Robot Eve 5–11p', cat: 'eveRobot', cls: 'bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100' },
+          { key: 'night', label: 'FA Night 11p–6:30a', cat: 'night', cls: 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100' }
+        ];
       }
 
-      function getDayBadge(dateKey) {
-        var ov = state.dayOverrides[dateKey];
-        if (ov && ov.mode === 'off') return { label: 'OFF', cls: 'badge-off' };
-        if (ov && ov.mode === 'holiday') {
-          var lbl = ov.enabledKeys && ov.enabledKeys.indexOf('holiday_24h') !== -1 ? 'HOLIDAY 24H' : 'HOLIDAY 8H';
-          return { label: lbl, cls: 'badge-holiday' };
-        }
-        if (ov && ov.mode === 'custom') return { label: 'CUSTOM', cls: 'badge-custom' };
-        return isWeekendKey(dateKey) ? { label: 'WEEKEND', cls: 'badge-wknd' } : { label: 'WEEKDAY', cls: 'badge-wk' };
-      }
+      // Entry Gate
+      function populateGateSelect(overrideList) {
+        var sel = document.getElementById('gateSelect');
+        if (!sel) return;
+        var prev = sel.value;
+        var list = (Array.isArray(overrideList) && overrideList.length)
+          ? overrideList
+          : ((state && Array.isArray(state.people) && state.people.length)
+              ? state.people
+              : DEFAULT_ROSTER_NAMES.map(function (name, idx) { return { id: idx + 1, name: name }; }));
+        sel.innerHTML = '';
 
-      function getAssignment(dateKey, slotKey) {
-        var dayMap = state.schedule[dateKey];
-        return dayMap ? dayMap[slotKey] || null : null;
-      }
-      function setAssignment(dateKey, slotKey, personId) {
-        if (!state.schedule[dateKey]) state.schedule[dateKey] = {};
-        if (personId) state.schedule[dateKey][slotKey] = Number(personId);
-        else delete state.schedule[dateKey][slotKey];
-      }
+        var opt0 = document.createElement('option');
+        opt0.value = '';
+        opt0.textContent = '-- Choose who you are --';
+        sel.appendChild(opt0);
 
-      function getPersonCounts(personId) {
-        var c = { maxEvening: 0, maxEveRobot: 0, maxNight: 0, maxWeekend: 0, maxWkndRobot: 0, maxHoliday: 0, regularTotal: 0 };
-        var allSlots = WEEKDAY_SLOTS.concat(WEEKEND_SLOTS).concat(HOLIDAY_SLOTS);
-        Object.keys(state.schedule).forEach(function (dateKey) {
-          var dayMap = state.schedule[dateKey];
-          if (!dayMap) return;
-          Object.keys(dayMap).forEach(function (slotKey) {
-            if (Number(dayMap[slotKey]) !== Number(personId)) return;
-            var slot = allSlots.find(function (s) { return s.key === slotKey; });
-            if (!slot) return;
-            c[slot.capKey] = (c[slot.capKey] || 0) + 1;
-            if (!slot.isHoliday) c.regularTotal += 1;
-          });
+        list.forEach(function (p, i) {
+          var opt = document.createElement('option');
+          opt.value = String((p && p.id) ? p.id : (i + 1));
+          opt.textContent = '#' + (i + 1) + ' — ' + ((p && p.name) ? p.name : DEFAULT_ROSTER_NAMES[i]);
+          sel.appendChild(opt);
         });
-        return c;
+
+        var adminOpt = document.createElement('option');
+        adminOpt.value = '__admin__';
+        adminOpt.textContent = 'Admin (PIN required)';
+        sel.appendChild(adminOpt);
+
+        if (prev) sel.value = prev;
       }
 
-      function showToast(msg, type) {
-        var box = document.getElementById('toastBox');
-        box.textContent = msg;
-        box.className = 'toast-box show' + (type ? ' ' + type : '');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { box.className = 'toast-box'; }, 2800);
-      }
-
-      function persistState(actionLabel) {
-        if (actionLabel) state.lastAction = actionLabel;
-        state.updatedAt = Date.now();
-        saveLocalState(state);
-        if (docRef) {
-          try {
-            docRef.set(state, { merge: true }).catch(function () {
-              cloudStatus = 'Offline / Blocked';
-              renderSyncPill();
-            });
-          } catch (e) {
-            cloudStatus = 'Offline / Blocked';
-          }
-        }
-        renderSyncPill();
-      }
-
-      function renderSyncPill() {
-        var pill = document.getElementById('syncPill');
-        var txt = document.getElementById('syncText');
-        if (cloudStatus === 'Synced') {
-          pill.className = 'sync-pill synced';
-          txt.textContent = 'Cloud Synced';
-        } else if (storageMode === 'localStorage') {
-          pill.className = 'sync-pill connecting';
-          txt.textContent = 'LocalStorage';
-        } else {
-          pill.className = 'sync-pill offline';
-          txt.textContent = 'Memory Only';
-        }
-      }
-
-      function setGateError(msg) {
-        var el = document.getElementById('gateErrorMsg');
-        if (!el) return;
-        if (msg) {
-          el.textContent = msg;
-          el.classList.add('show');
-        } else {
-          el.textContent = '';
-          el.classList.remove('show');
-        }
-      }
-
-      function syncEntryGatePinVisibility() {
+      function syncGatePinUI() {
         var sel = document.getElementById('gateSelect');
-        var pinWrap = document.getElementById('gatePinWrap');
-        var pinInput = document.getElementById('gateAdminPinInput');
-        var submitBtn = document.getElementById('entryGateSubmit');
-        if (!sel || !pinWrap || !pinInput || !submitBtn) return;
-
-        var isAdmin = sel.value === '__admin__';
-        pinWrap.style.display = isAdmin ? 'flex' : 'none';
-        pinInput.required = isAdmin;
-        submitBtn.textContent = isAdmin ? 'Unlock & Enter as Admin' : 'Continue to CallDraft';
-        setGateError('');
-        if (isAdmin) {
-          setTimeout(function () { pinInput.focus(); }, 20);
-        } else {
-          pinInput.value = '';
-        }
+        var wrap = document.getElementById('gatePinWrap');
+        var err = document.getElementById('gateError');
+        if (err) err.style.display = 'none';
+        if (wrap) wrap.style.display = (sel && sel.value === '__admin__') ? 'block' : 'none';
       }
 
-      function renderEntryGate() {
-        var gate = document.getElementById('entryGateOverlay');
-        if (!gate) return;
-        var validWho = whoAmIId && findPerson(whoAmIId);
-        var shouldOpen = !gateSatisfiedThisSession && (!validWho && !adminUnlocked);
-        gate.classList.toggle('open', !!shouldOpen);
-
-        var sel = document.getElementById('gateSelect');
-        var desiredVal = adminUnlocked ? '__admin__' : (validWho ? String(validWho.id) : (sel ? sel.value : ''));
-        window.populateGateSelect(state.people, desiredVal);
-        syncEntryGatePinVisibility();
+      function openGate() {
+        populateGateSelect();
+        syncGatePinUI();
+        var overlay = document.getElementById('entryGateOverlay');
+        if (overlay) overlay.style.display = 'flex';
       }
 
-      function handleSlotClick(dateKey, slotKey) {
-        var allSlots = WEEKDAY_SLOTS.concat(WEEKEND_SLOTS).concat(HOLIDAY_SLOTS);
-        var slot = allSlots.find(function (s) { return s.key === slotKey; });
-        if (!slot) return;
-
-        var current = getCurrentPerson();
-        var activeId = getAssignment(dateKey, slotKey);
-        var isOverride = state.adminOverride && adminUnlocked;
-        var me = whoAmIId ? findPerson(whoAmIId) : null;
-
-        if (activeId) {
-          if (Number(activeId) === (me ? me.id : -1) || isOverride || !state.selfOnlyDraft) {
-            setAssignment(dateKey, slotKey, null);
-            persistState('Cleared ' + slot.short + ' on ' + dateKey);
-            renderAll();
-            showToast('Cleared ' + slot.short + ' on ' + formatShortDate(dateKey));
-            return;
-          }
-          var owner = findPerson(activeId);
-          showToast('Already taken by ' + (owner ? owner.name : 'someone else') + '.', 'error');
-          return;
-        }
-
-        if (!isOverride && state.selfOnlyDraft) {
-          if (!me) {
-            showToast('Select your name in "Who am I?" first.', 'error');
-            return;
-          }
-          if (current && me.id !== current.id) {
-            showToast('Self-Only: It is currently ' + current.name + '\'s turn.', 'error');
-            return;
-          }
-        }
-
-        var actor = isOverride ? (current || me || state.people[0]) : (state.selfOnlyDraft ? me : current);
-        if (!actor) return;
-
-        var counts = getPersonCounts(actor.id);
-        var cap = actor[slot.capKey] || 0;
-        if (!isOverride && counts[slot.capKey] >= cap) {
-          showToast(actor.name + ' reached ' + slot.short + ' cap (' + cap + ').', 'error');
-          return;
-        }
-
-        setAssignment(dateKey, slotKey, actor.id);
-        if (state.autoAdvance && !isOverride && state.people.length) {
-          state.currentTurnIndex = (state.currentTurnIndex + 1) % state.people.length;
-        }
-        persistState(actor.name + ' claimed ' + slot.short + ' on ' + dateKey);
-        renderAll();
-        showToast(actor.name + ' claimed ' + slot.short + ' (' + formatShortDate(dateKey) + ')', 'success');
+      function closeGate() {
+        var overlay = document.getElementById('entryGateOverlay');
+        if (overlay) overlay.style.display = 'none';
+        gateDismissed = true;
       }
 
-      function rotateSchedulePlus6Weeks() {
-        state.people = state.people.slice().reverse();
-        state.currentTurnIndex = 0;
-        var nextStart = toDateKey(addDays(parseDateKey(state.startDate), BLOCK_DAYS));
-        state.startDate = nextStart;
-        state.schedule = {};
-        state.dayOverrides = {};
-        calViewDate = parseDateKey(nextStart);
-        adminAssignDate = nextStart;
-        adminHolidayDate = nextStart;
-        persistState('Rotated schedule & moved startDate to ' + nextStart);
-        renderAll();
-        showToast('Rotated order & moved dates +6 weeks to ' + nextStart, 'success');
-      }
+      // Compute draft counts
+      function getCounts() {
+        var draftedByPerson = {};
+        state.people.forEach(function (p) {
+          draftedByPerson[p.id] = { evening: 0, eveRobot: 0, night: 0, weekend: 0, wkndRobot: 0, holiday: 0 };
+        });
+        var avail = { evening: 0, eveRobot: 0, night: 0, weekend: 0, wkndRobot: 0, holiday: 0 };
+        var draftedCat = { evening: 0, eveRobot: 0, night: 0, weekend: 0, wkndRobot: 0, holiday: 0 };
 
-      function resetToAmiraAndDec20() {
-        var fresh = createInitialState();
-        fresh.adminPin = state.adminPin;
-        fresh.selfOnlyDraft = state.selfOnlyDraft;
-        fresh.autoAdvance = state.autoAdvance;
-        state = fresh;
-        calViewDate = parseDateKey(DEFAULT_START_DATE);
-        adminAssignDate = DEFAULT_START_DATE;
-        adminHolidayDate = DEFAULT_START_DATE;
-        persistState('Reset to AMIRA(WKE) #1 & 2026-12-20');
-        renderAll();
-        showToast('Reset to AMIRA(WKE) #1 and 2026-12-20', 'success');
-      }
-
-      function syncTurnIndexAfterRosterChange(oldCurrentId) {
-        if (!state.people.length) {
-          state.currentTurnIndex = 0;
-          return;
-        }
-        if (oldCurrentId != null) {
-          var foundIdx = state.people.findIndex(function (p) { return Number(p.id) === Number(oldCurrentId); });
-          if (foundIdx !== -1) {
-            state.currentTurnIndex = foundIdx;
-            return;
-          }
-        }
-        state.currentTurnIndex = state.currentTurnIndex % state.people.length;
-      }
-
-      function movePersonToIndex(personId, targetIndex) {
-        var fromIdx = state.people.findIndex(function (p) { return Number(p.id) === Number(personId); });
-        if (fromIdx === -1) return;
-        var currentTurnPerson = getCurrentPerson();
-        var oldCurId = currentTurnPerson ? currentTurnPerson.id : null;
-        var clamped = Math.max(0, Math.min(state.people.length - 1, Number(targetIndex)));
-        if (fromIdx === clamped) return;
-        var moved = state.people.splice(fromIdx, 1)[0];
-        state.people.splice(clamped, 0, moved);
-        syncTurnIndexAfterRosterChange(oldCurId);
-        persistState('Moved ' + moved.name + ' to #' + (clamped + 1));
-        renderAll();
-        showToast(moved.name + ' moved to #' + (clamped + 1), 'success');
-      }
-
-      function addPersonAtPosition(name, position1Based) {
-        var cleanName = String(name || '').trim();
-        if (!cleanName) return;
-        var currentTurnPerson = getCurrentPerson();
-        var oldCurId = currentTurnPerson ? currentTurnPerson.id : null;
-        var maxId = state.people.reduce(function (m, p) { return Math.max(m, Number(p.id) || 0); }, 0);
-        var newPerson = {
-          id: maxId + 1,
-          name: cleanName,
-          initials: makeInitials(cleanName),
-          maxEvening: 3,
-          maxEveRobot: 3,
-          maxNight: 3,
-          maxWeekend: 2,
-          maxWkndRobot: 2,
-          maxHoliday: 1,
-          noBackToBack: true,
-          note: ''
-        };
-        var idx = Math.max(0, Math.min(state.people.length, (Number(position1Based) || (state.people.length + 1)) - 1));
-        state.people.splice(idx, 0, newPerson);
-        syncTurnIndexAfterRosterChange(oldCurId);
-        persistState('Added ' + cleanName + ' at #' + (idx + 1));
-        renderAll();
-        showToast('Added ' + cleanName + ' at #' + (idx + 1), 'success');
-      }
-
-      function removePersonById(personId) {
-        var target = findPerson(personId);
-        if (!target) return;
-        if (state.people.length <= 1) {
-          showToast('At least 1 person must remain on the roster.', 'error');
-          return;
-        }
-        var currentTurnPerson = getCurrentPerson();
-        var oldCurId = currentTurnPerson ? currentTurnPerson.id : null;
-
-        Object.keys(state.schedule).forEach(function (dKey) {
-          var dayMap = state.schedule[dKey];
-          if (!dayMap) return;
-          Object.keys(dayMap).forEach(function (sKey) {
-            if (Number(dayMap[sKey]) === Number(personId)) {
-              delete dayMap[sKey];
+        for (var i = 0; i < BLOCK_DAYS; i++) {
+          var iso = addDays(state.startDate, i);
+          var slots = getSlotsForDate(iso);
+          slots.forEach(function (s) {
+            avail[s.cat]++;
+            var assignedId = state.schedule[iso + '|' + s.key];
+            if (assignedId) {
+              draftedCat[s.cat]++;
+              if (draftedByPerson[assignedId]) draftedByPerson[assignedId][s.cat]++;
             }
           });
-        });
-
-        state.people = state.people.filter(function (p) { return Number(p.id) !== Number(personId); });
-        if (whoAmIId && Number(whoAmIId) === Number(personId)) {
-          whoAmIId = null;
-          saveWhoAmI(null);
-          gateSatisfiedThisSession = false;
         }
-        syncTurnIndexAfterRosterChange(oldCurId === Number(personId) ? null : oldCurId);
-        persistState('Removed ' + target.name + ' & cleared their slots');
-        renderAll();
-        showToast('Removed ' + target.name + ' and cleared their shifts.', 'success');
+        return { draftedByPerson: draftedByPerson, avail: avail, draftedCat: draftedCat };
       }
 
       function renderHeader() {
-        var sel = document.getElementById('whoAmISelect');
-        var prev = whoAmIId ? String(whoAmIId) : '';
-        sel.innerHTML = '<option value="">Who am I? (Pick name)</option>' +
-          state.people.map(function (p) {
-            return '<option value="' + p.id + '">' + p.name + '</option>';
-          }).join('');
-        sel.value = prev;
+        var endIso = addDays(state.startDate, BLOCK_DAYS - 1);
+        var rangeText = fmtShort(state.startDate) + ' – ' + fmtShort(endIso);
+        var b1 = document.getElementById('blockRangeBadge');
+        var b2 = document.getElementById('blockRangeBadgeMobile');
+        if (b1) b1.textContent = rangeText;
+        if (b2) b2.textContent = rangeText + ' (' + parseDate(state.startDate).getFullYear() + ')';
 
-        var ovBtn = document.getElementById('btnHeaderOverride');
-        var ovActive = state.adminOverride && adminUnlocked;
-        ovBtn.textContent = ovActive ? 'Override: ON' : 'Override: OFF';
-        ovBtn.className = 'h-btn h-btn-override' + (ovActive ? ' active' : '');
-        ovBtn.style.background = ovActive ? '#d97706' : '#334155';
-        ovBtn.style.borderColor = ovActive ? '#f59e0b' : '#475569';
-      }
-
-      function renderTurnBanner() {
-        var p = getCurrentPerson();
-        var banner = document.getElementById('turnBanner');
-        var label = document.getElementById('turnLabel');
-        var nameEl = document.getElementById('turnPersonName');
-        var capsEl = document.getElementById('turnCaps');
-
-        banner.className = 'turn-banner';
-        if (state.adminOverride && adminUnlocked) {
-          banner.classList.add('override-on');
-          label.textContent = 'Admin Override Active (Turn & Caps Bypassed)';
-        } else if (whoAmIId && p && Number(whoAmIId) === p.id) {
-          banner.classList.add('is-my-turn');
-          label.textContent = 'It Is Your Turn!';
-        } else {
-          label.textContent = 'Current Turn (Self-Only: ' + (state.selfOnlyDraft ? 'ON' : 'OFF') + ')';
+        var activeP = state.people[state.currentTurnIndex] || state.people[0];
+        var pill = document.getElementById('activeTurnPill');
+        if (pill && activeP) {
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Turn: #' + (state.currentTurnIndex + 1) + ' ' + activeP.name + '</span>';
         }
 
-        if (!p) {
-          nameEl.textContent = 'No roster loaded';
-          capsEl.innerHTML = '';
-          return;
-        }
-        nameEl.textContent = '#' + ((state.currentTurnIndex % state.people.length) + 1) + ' — ' + p.name;
-        var c = getPersonCounts(p.id);
-        var pills = [
-          { lbl: 'Eve', val: c.maxEvening, max: p.maxEvening },
-          { lbl: 'EveRob', val: c.maxEveRobot, max: p.maxEveRobot },
-          { lbl: 'Night', val: c.maxNight, max: p.maxNight },
-          { lbl: 'Wknd', val: c.maxWeekend, max: p.maxWeekend },
-          { lbl: 'WkndRob', val: c.maxWkndRobot, max: p.maxWkndRobot }
-        ];
-        capsEl.innerHTML = pills.map(function (it) {
-          var full = it.val >= it.max;
-          return '<span class="cap-pill' + (full ? ' full' : '') + '">' + it.lbl + ' ' + it.val + '/' + it.max + '</span>';
-        }).join('') + '<span class="cap-pill holiday-pill">Holiday ' + c.maxHoliday + '/' + p.maxHoliday + '</span>';
-      }
-
-      function renderWeekFilterBar() {
-        var bar = document.getElementById('weekFilterBar');
-        var items = [
-          { key: 'all', label: 'All 6 Weeks' },
-          { key: 'w1', label: 'Wk 1' }, { key: 'w2', label: 'Wk 2' }, { key: 'w3', label: 'Wk 3' },
-          { key: 'w4', label: 'Wk 4' }, { key: 'w5', label: 'Wk 5' }, { key: 'w6', label: 'Wk 6' },
-          { key: 'holidays', label: 'Holidays Only' }
-        ];
-        bar.innerHTML = items.map(function (it) {
-          return '<button type="button" class="chip-btn' + (weekFilter === it.key ? ' active' : '') + '" data-wk-filter="' + it.key + '">' + it.label + '</button>';
-        }).join('');
-      }
-
-      function renderDaysGrid() {
-        var dates = getBlockDates();
-        var filtered = dates.filter(function (dKey, idx) {
-          if (weekFilter === 'all') return true;
-          if (weekFilter === 'holidays') {
-            var ov = state.dayOverrides[dKey];
-            return ov && ov.mode === 'holiday';
+        var userLbl = document.getElementById('currentUserLabel');
+        if (userLbl) {
+          if (isAdminSession) userLbl.textContent = 'Admin • Switch';
+          else if (activeUserId) {
+            var me = state.people.find(function (x) { return x.id === activeUserId; });
+            userLbl.textContent = (me ? me.name : 'Member') + ' • Switch';
+          } else {
+            userLbl.textContent = 'Switch / Gate';
           }
-          var wk = Math.floor(idx / 7) + 1;
-          return weekFilter === 'w' + wk;
-        });
-
-        var grid = document.getElementById('daysGrid');
-        if (!filtered.length) {
-          grid.innerHTML = '<div class="card"><div class="card-sub" style="margin-bottom:0;">No days match this filter.</div></div>';
-          return;
         }
+      }
 
-        grid.innerHTML = filtered.map(function (dKey) {
-          var badge = getDayBadge(dKey);
-          var isWknd = isWeekendKey(dKey);
-          var isHol = badge.cls === 'badge-holiday';
-          var slots = getSlotsForDate(dKey);
-
-          var slotsHtml = slots.length ? slots.map(function (slot) {
-            var ownerId = getAssignment(dKey, slot.key);
-            var owner = ownerId ? findPerson(ownerId) : null;
-            var isMine = owner && whoAmIId && Number(owner.id) === Number(whoAmIId);
-            var cls = 'slot-btn' + (owner ? (isMine ? ' taken-mine' : ' taken') : '');
-            var ownerCls = owner ? (isMine ? 'owner-mine' : 'owner-taken') : 'owner-open';
-            var ownerLbl = owner ? owner.name : 'Claim';
-            return (
-              '<button type="button" class="' + cls + '" data-slot-date="' + dKey + '" data-slot-key="' + slot.key + '">' +
-                '<span class="slot-meta">' +
-                  '<span class="slot-name">' + slot.name + '</span>' +
-                  '<span class="slot-type">' + (slot.isHoliday ? 'Holiday Quota' : 'Regular Cap') + '</span>' +
-                '</span>' +
-                '<span class="slot-owner ' + ownerCls + '">' + ownerLbl + '</span>' +
-              '</button>'
-            );
-          }).join('') : '<div style="font-size:12px;color:var(--text-muted);padding:4px;">Off day — no shifts scheduled.</div>';
-
-          return (
-            '<div class="day-card' + (isWknd ? ' weekend' : '') + (isHol ? ' holiday' : '') + '">' +
-              '<div class="day-card-head">' +
-                '<span class="day-date-title">' + formatShortDate(dKey) + '</span>' +
-                '<span class="day-badges"><span class="badge ' + badge.cls + '">' + badge.label + '</span></span>' +
-              '</div>' +
-              '<div class="slots-list">' + slotsHtml + '</div>' +
-            '</div>'
-          );
-        }).join('');
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          var t = btn.getAttribute('data-tab');
+          if (t === activeTab) {
+            btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs border border-slate-200 transition';
+          } else {
+            btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+          }
+        });
+        document.getElementById('tab-calendar').style.display = activeTab === 'calendar' ? 'block' : 'none';
+        document.getElementById('tab-roster').style.display = activeTab === 'roster' ? 'block' : 'none';
+        document.getElementById('tab-admin').style.display = activeTab === 'admin' ? 'block' : 'none';
       }
 
       function renderCalendar() {
-        var year = calViewDate.getFullYear();
-        var month = calViewDate.getMonth();
-        document.getElementById('calMonthTitle').textContent = calViewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        var grid = document.getElementById('calendarGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
 
-        var firstDow = new Date(year, month, 1).getDay();
-        var daysInMonth = new Date(year, month + 1, 0).getDate();
-        var blockSet = {};
-        getBlockDates().forEach(function (k) { blockSet[k] = true; });
+        for (var i = 0; i < BLOCK_DAYS; i++) {
+          (function (idx) {
+            var iso = addDays(state.startDate, idx);
+            var isHoliday = !!(state.dayOverrides && state.dayOverrides[iso]);
+            var dow = parseDate(iso).getDay();
+            var isWknd = dow === 0 || dow === 6;
+            var slots = getSlotsForDate(iso);
 
-        var cells = [];
-        for (var i = 0; i < firstDow; i++) cells.push('<div class="cal-cell empty"></div>');
+            var card = document.createElement('div');
+            card.className = 'card p-3 flex flex-col gap-2.5 ' + (isHoliday ? 'ring-1 ring-purple-300 bg-purple-50/30' : (isWknd ? 'bg-slate-50/80' : 'bg-white'));
 
-        for (var day = 1; day <= daysInMonth; day++) {
-          var dKey = toDateKey(new Date(year, month, day));
-          var ov = state.dayOverrides[dKey];
-          var cls = 'cal-cell' + (blockSet[dKey] ? ' in-block' : '');
-          if (ov && ov.mode === 'holiday') cls += ' holiday-cell';
-          else if (ov && ov.mode === 'off') cls += ' off-cell';
+            var head = document.createElement('div');
+            head.className = 'flex items-center justify-between border-b border-slate-100 pb-2';
+            head.innerHTML =
+              '<div>' +
+                '<div class="text-[11px] font-bold uppercase tracking-wide ' + (isHoliday ? 'text-purple-700' : (isWknd ? 'text-amber-700' : 'text-slate-400')) + '">' + fmtDayName(iso) + (isHoliday ? ' • HOLIDAY' : '') + '</div>' +
+                '<div class="text-sm font-bold text-slate-900">' + fmtShort(iso) + '</div>' +
+              '</div>';
 
-          var slots = getSlotsForDate(dKey);
-          var pills = slots.map(function (s) {
-            var oid = getAssignment(dKey, s.key);
-            var p = oid ? findPerson(oid) : null;
-            var isMine = p && whoAmIId && Number(p.id) === Number(whoAmIId);
-            return '<span class="cal-pill' + (p ? (isMine ? ' mine' : '') : ' open') + '">' + (p ? p.initials : s.short) + '</span>';
-          }).join('');
+            if (isAdminSession) {
+              var hBtn = document.createElement('button');
+              hBtn.type = 'button';
+              hBtn.className = 'px-2 py-1 rounded-lg text-[10px] font-semibold border transition ' + (isHoliday ? 'bg-purple-600 text-white border-purple-700' : 'bg-white text-slate-600 border-slate-200 hover:border-purple-300');
+              hBtn.textContent = isHoliday ? 'Holiday ✓' : '+ Holiday';
+              hBtn.addEventListener('click', function () {
+                if (state.dayOverrides[iso]) delete state.dayOverrides[iso];
+                else state.dayOverrides[iso] = true;
+                saveState();
+                renderAll();
+              });
+              head.appendChild(hBtn);
+            }
+            card.appendChild(head);
 
-          cells.push(
-            '<div class="' + cls + '" data-cal-date="' + dKey + '">' +
-              '<div class="cal-num">' + day + '</div>' +
-              '<div class="cal-dots">' + pills + '</div>' +
-            '</div>'
-          );
+            var list = document.createElement('div');
+            list.className = 'flex flex-col gap-1.5';
+            slots.forEach(function (s) {
+              var slotKey = iso + '|' + s.key;
+              var assignedId = state.schedule[slotKey];
+              var assignedPerson = assignedId ? state.people.find(function (p) { return p.id === assignedId; }) : null;
+
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'shift-chip w-full text-left rounded-xl border px-2.5 py-2 text-[11px] flex flex-col gap-0.5 ' + s.cls;
+              btn.innerHTML =
+                '<span class="font-semibold leading-tight">' + s.label + '</span>' +
+                '<span class="' + (assignedPerson ? 'font-bold text-slate-900' : 'text-slate-500 italic') + '">' + (assignedPerson ? assignedPerson.name : 'Open — tap to claim') + '</span>';
+
+              btn.addEventListener('click', function () {
+                handleShiftClick(iso, s);
+              });
+              list.appendChild(btn);
+            });
+            card.appendChild(list);
+            grid.appendChild(card);
+          })(i);
         }
-        document.getElementById('calGrid').innerHTML = cells.join('');
       }
 
-      function renderRoster() {
-        var cur = getCurrentPerson();
-        var list = document.getElementById('rosterList');
-        list.innerHTML = state.people.map(function (p, idx) {
-          var c = getPersonCounts(p.id);
-          var isCur = cur && cur.id === p.id;
-          return (
-            '<div class="roster-row' + (isCur ? ' current-turn' : '') + '">' +
-              '<div class="person-info">' +
-                '<div class="avatar">' + p.initials + '</div>' +
-                '<div>' +
-                  '<div class="person-name">#' + (idx + 1) + ' ' + p.name + (isCur ? ' (Turn)' : '') + '</div>' +
-                  '<div class="person-sub">Regular total: ' + c.regularTotal + (p.note ? ' · ' + p.note : '') + '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="stat-chips">' +
-                '<span class="cap-pill">Eve ' + c.maxEvening + '/' + p.maxEvening + '</span>' +
-                '<span class="cap-pill">EveRob ' + c.maxEveRobot + '/' + p.maxEveRobot + '</span>' +
-                '<span class="cap-pill">Night ' + c.maxNight + '/' + p.maxNight + '</span>' +
-                '<span class="cap-pill">Wknd ' + c.maxWeekend + '/' + p.maxWeekend + '</span>' +
-                '<span class="cap-pill">WkndRob ' + c.maxWkndRobot + '/' + p.maxWkndRobot + '</span>' +
-                '<span class="cap-pill holiday-pill">Hol ' + c.maxHoliday + '/' + p.maxHoliday + '</span>' +
-              '</div>' +
-              '<button type="button" class="btn btn-light btn-sm" data-edit-person="' + p.id + '">Edit Rules</button>' +
-            '</div>'
-          );
-        }).join('');
+      function handleShiftClick(iso, slot) {
+        var slotKey = iso + '|' + slot.key;
+        var currentOwnerId = state.schedule[slotKey];
+        var activePerson = state.people[state.currentTurnIndex];
+
+        if (isAdminSession) {
+          if (currentOwnerId) {
+            delete state.schedule[slotKey];
+            showToast('Cleared shift on ' + fmtShort(iso), 'info');
+          } else if (activePerson) {
+            state.schedule[slotKey] = activePerson.id;
+            showToast('Admin assigned ' + activePerson.name + ' to ' + slot.label, 'success');
+          }
+          saveState();
+          renderAll();
+          return;
+        }
+
+        if (!activeUserId) {
+          openGate();
+          return;
+        }
+
+        if (state.selfOnlyDraft && activePerson && activeUserId !== activePerson.id) {
+          showToast('It is currently ' + activePerson.name + '\'s turn.', 'error');
+          return;
+        }
+
+        if (currentOwnerId === activeUserId) {
+          delete state.schedule[slotKey];
+          showToast('Removed your shift on ' + fmtShort(iso), 'info');
+          saveState();
+          renderAll();
+          return;
+        }
+
+        if (currentOwnerId) {
+          showToast('That shift is already claimed.', 'error');
+          return;
+        }
+
+        // Assign
+        state.schedule[slotKey] = activeUserId;
+        showToast('Claimed ' + slot.label + ' on ' + fmtShort(iso) + '!', 'success');
+        saveState();
+        renderAll();
+      }
+
+      function renderRosterTable() {
+        var tbody = document.getElementById('rosterTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        var counts = getCounts();
+
+        state.people.forEach(function (p, idx) {
+          var d = counts.draftedByPerson[p.id] || { evening: 0, eveRobot: 0, night: 0, weekend: 0, wkndRobot: 0, holiday: 0 };
+          var isTurn = idx === state.currentTurnIndex;
+          var tr = document.createElement('tr');
+          tr.className = isTurn ? 'bg-emerald-50/70' : 'hover:bg-slate-50';
+          tr.innerHTML =
+            '<td class="px-4 py-3 font-bold text-slate-500">#' + (idx + 1) + '</td>' +
+            '<td class="px-4 py-3 font-bold text-slate-900">' + p.name + (isTurn ? ' <span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">TURN</span>' : '') + '</td>' +
+            '<td class="px-3 py-3 text-center font-medium">' + d.evening + ' / ' + p.maxEvening + '</td>' +
+            '<td class="px-3 py-3 text-center font-medium">' + d.eveRobot + ' / ' + p.maxEveRobot + '</td>' +
+            '<td class="px-3 py-3 text-center font-medium">' + d.night + ' / ' + p.maxNight + '</td>' +
+            '<td class="px-3 py-3 text-center font-medium">' + d.weekend + ' / ' + p.maxWeekend + '</td>' +
+            '<td class="px-3 py-3 text-center font-medium">' + d.wkndRobot + ' / ' + p.maxWkndRobot + '</td>' +
+            '<td class="px-3 py-3 text-center font-semibold text-purple-700">' + d.holiday + ' / ' + p.maxHoliday + '</td>';
+          tbody.appendChild(tr);
+        });
       }
 
       function renderAdmin() {
-        var lockCard = document.getElementById('adminLockCard');
-        var wrap = document.getElementById('adminUnlockedWrap');
-        lockCard.style.display = adminUnlocked ? 'none' : 'block';
-        wrap.style.display = adminUnlocked ? 'block' : 'none';
-        if (!adminUnlocked) return;
+        var locked = document.getElementById('adminLockedCard');
+        var unlocked = document.getElementById('adminUnlockedContent');
+        if (!locked || !unlocked) return;
+        locked.style.display = isAdminSession ? 'none' : 'block';
+        unlocked.style.display = isAdminSession ? 'block' : 'none';
+        if (!isAdminSession) return;
 
-        document.getElementById('adminOverrideCheck').checked = !!state.adminOverride;
-        document.getElementById('adminAutoAdvanceCheck').checked = !!state.autoAdvance;
-        document.getElementById('adminSelfOnlyCheck').checked = !!state.selfOnlyDraft;
-        document.getElementById('adminStartDateInput').value = state.startDate;
+        var dateInput = document.getElementById('adminStartDate');
+        if (dateInput) dateInput.value = state.startDate;
 
-        var dates = getBlockDates();
-        var dateOpts = dates.map(function (d) {
-          return '<option value="' + d + '">' + formatShortDate(d) + ' (' + d + ')</option>';
-        }).join('');
-
-        var assignDateSel = document.getElementById('adminAssignDate');
-        assignDateSel.innerHTML = dateOpts;
-        assignDateSel.value = dates.indexOf(adminAssignDate) !== -1 ? adminAssignDate : dates[0];
-
-        var shiftSel = document.getElementById('adminAssignShift');
-        var activeSlots = getSlotsForDate(assignDateSel.value);
-        shiftSel.innerHTML = activeSlots.length
-          ? activeSlots.map(function (s) { return '<option value="' + s.key + '">' + s.name + '</option>'; }).join('')
-          : '<option value="">No shifts on this day</option>';
-
-        var personOpts = state.people.map(function (p) {
-          return '<option value="' + p.id + '">' + p.name + '</option>';
-        }).join('');
-        document.getElementById('adminAssignPerson').innerHTML = personOpts;
-
-        var qSel = document.getElementById('adminHolidayQuotaPerson');
-        var prevQ = qSel.value;
-        qSel.innerHTML = personOpts;
-        if (prevQ) qSel.value = prevQ;
-        var qp = findPerson(qSel.value || state.people[0].id);
-        document.getElementById('adminHolidayQuotaCount').value = qp ? qp.maxHoliday : 1;
-
-        var holDateSel = document.getElementById('adminHolidayDate');
-        holDateSel.innerHTML = dateOpts;
-        holDateSel.value = dates.indexOf(adminHolidayDate) !== -1 ? adminHolidayDate : dates[0];
-
-        var ov = state.dayOverrides[holDateSel.value] || { mode: 'default', enabledKeys: [] };
-        var presetsEl = document.getElementById('adminHolidayPresets');
-        presetsEl.innerHTML = Object.keys(HOLIDAY_PRESETS).map(function (k) {
-          var pr = HOLIDAY_PRESETS[k];
-          var isAct = ov.mode === 'holiday' && JSON.stringify(ov.enabledKeys) === JSON.stringify(pr.enabledKeys);
-          return '<button type="button" class="btn ' + (isAct ? 'btn-amber' : 'btn-light') + ' btn-sm" data-hol-preset="' + k + '">' + pr.label + '</button>';
-        }).join('') + '<button type="button" class="btn btn-light btn-sm" data-hol-preset="clear">Reset Day</button>';
-
-        var modKeys = Object.keys(state.dayOverrides);
-        var modList = document.getElementById('adminModifiedDaysList');
-        modList.innerHTML = modKeys.length ? modKeys.map(function (dk) {
-          var item = state.dayOverrides[dk];
-          var desc = item.mode === 'holiday' ? ('Holiday (' + (item.enabledKeys || []).join(', ') + ')') : item.mode;
-          return '<div class="modified-day-item"><span>' + dk + ' — ' + desc + '</span><button type="button" class="btn btn-light btn-sm" data-clear-override="' + dk + '">Clear</button></div>';
-        }).join('') : '<div style="font-size:12px;color:var(--text-muted);">No modified or holiday days yet.</div>';
-
-        document.getElementById('adminDebugBox').textContent = JSON.stringify({
-          storageMode: storageMode,
-          cloudStatus: cloudStatus,
-          startDate: state.startDate,
-          rosterCount: state.people.length,
-          currentTurnIndex: state.currentTurnIndex,
-          topPerson: state.people[0] ? state.people[0].name : null,
-          whoAmIId: whoAmIId,
-          adminUnlocked: adminUnlocked,
-          selfOnlyDraft: state.selfOnlyDraft,
-          autoAdvance: state.autoAdvance,
-          adminOverride: state.adminOverride,
-          modifiedDaysCount: modKeys.length,
-          lastAction: state.lastAction
-        }, null, 2);
-
-        var addPosSel = document.getElementById('addPersonPosition');
-        var posOpts = [];
-        for (var i = 1; i <= state.people.length + 1; i++) {
-          posOpts.push('<option value="' + i + '">#' + i + (i === state.people.length + 1 ? ' (End)' : '') + '</option>');
+        var toggle = document.getElementById('selfOnlyToggle');
+        if (toggle) {
+          if (state.selfOnlyDraft) toggle.classList.add('active');
+          else toggle.classList.remove('active');
         }
-        addPosSel.innerHTML = posOpts.join('');
-        addPosSel.value = String(state.people.length + 1);
 
-        var manageList = document.getElementById('adminRosterManageList');
-        manageList.innerHTML = state.people.map(function (p, idx) {
-          var selOpts = state.people.map(function (_, j) {
-            return '<option value="' + j + '"' + (j === idx ? ' selected' : '') + '>#' + (j + 1) + '</option>';
-          }).join('');
-          return (
-            '<div class="roster-manage-row" draggable="true" data-drag-person="' + p.id + '">' +
-              '<div style="display:flex;align-items:center;gap:8px;min-width:160px;">' +
-                '<span style="font-size:12px;font-weight:800;color:var(--text-muted);cursor:grab;">⋮⋮ #' + (idx + 1) + '</span>' +
-                '<span style="font-weight:800;">' + p.name + '</span>' +
-              '</div>' +
-              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                '<select class="roster-pos-select" data-move-select="' + p.id + '" aria-label="Position for ' + p.name + '">' + selOpts + '</select>' +
-                '<button type="button" class="btn btn-light btn-sm" data-move-dir="up" data-move-person="' + p.id + '"' + (idx === 0 ? ' disabled' : '') + '>&uarr;</button>' +
-                '<button type="button" class="btn btn-light btn-sm" data-move-dir="down" data-move-person="' + p.id + '"' + (idx === state.people.length - 1 ? ' disabled' : '') + '>&darr;</button>' +
-                '<button type="button" class="btn btn-danger btn-sm" data-remove-person="' + p.id + '">Remove</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
+        // Coverage tracker
+        var counts = getCounts();
+        var cats = [
+          { key: 'evening', label: 'FA Evening (5–11p)', capKey: 'maxEvening' },
+          { key: 'eveRobot', label: 'Robot Evening (5–11p)', capKey: 'maxEveRobot' },
+          { key: 'night', label: 'FA Night (11p–6:30a)', capKey: 'maxNight' },
+          { key: 'weekend', label: 'Weekend 24h FA', capKey: 'maxWeekend' },
+          { key: 'wkndRobot', label: 'Weekend Robot (6:30a–3p)', capKey: 'maxWkndRobot' },
+          { key: 'holiday', label: 'Holiday (8h + 24h separate)', capKey: 'maxHoliday' }
+        ];
+
+        var regAvail = 0, regBudget = 0, regDrafted = 0;
+        var tbody = document.getElementById('coverageBreakdownBody');
+        if (tbody) tbody.innerHTML = '';
+
+        cats.forEach(function (c) {
+          var avail = counts.avail[c.key] || 0;
+          var budget = state.people.reduce(function (sum, p) { return sum + (Number(p[c.capKey]) || 0); }, 0);
+          var drafted = counts.draftedCat[c.key] || 0;
+          var pct = avail > 0 ? Math.round((budget / avail) * 100) : 0;
+
+          if (c.key !== 'holiday') {
+            regAvail += avail;
+            regBudget += budget;
+            regDrafted += drafted;
+          }
+
+          if (tbody) {
+            var tr = document.createElement('tr');
+            var pctCls = pct === 100 ? 'text-emerald-700 bg-emerald-50' : (pct > 100 ? 'text-rose-700 bg-rose-50' : 'text-amber-700 bg-amber-50');
+            tr.innerHTML =
+              '<td class="px-3 py-2.5 font-semibold text-slate-800">' + c.label + '</td>' +
+              '<td class="px-3 py-2.5 text-center text-slate-600">' + avail + '</td>' +
+              '<td class="px-3 py-2.5 text-center font-semibold text-slate-900">' + budget + '</td>' +
+              '<td class="px-3 py-2.5 text-center text-slate-600">' + drafted + '</td>' +
+              '<td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full font-bold ' + pctCls + '">' + pct + '%</span></td>';
+            tbody.appendChild(tr);
+          }
+        });
+
+        var qPct = regAvail > 0 ? Math.round((regBudget / regAvail) * 100) : 0;
+        var fPct = regAvail > 0 ? Math.round((regDrafted / regAvail) * 100) : 0;
+
+        document.getElementById('quotaAllocPct').textContent = qPct + '%';
+        document.getElementById('quotaAllocBar').style.width = Math.min(qPct, 100) + '%';
+        document.getElementById('quotaAllocBar').className = 'h-full rounded-full transition-all duration-300 ' + (qPct === 100 ? 'bg-emerald-500' : (qPct > 100 ? 'bg-rose-500' : 'bg-amber-500'));
+        document.getElementById('quotaAllocDetail').textContent = regBudget + ' of ' + regAvail + ' regular shifts budgeted';
+
+        document.getElementById('draftFilledPct').textContent = fPct + '%';
+        document.getElementById('draftFilledBar').style.width = Math.min(fPct, 100) + '%';
+        document.getElementById('draftFilledDetail').textContent = regDrafted + ' of ' + regAvail + ' regular shifts filled';
+
+        var pill = document.getElementById('coverageStatusPill');
+        if (qPct === 100) {
+          pill.textContent = '100% Allocated';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else if (qPct > 100) {
+          pill.textContent = 'Over-Allocated (' + qPct + '%)';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+        } else {
+          pill.textContent = 'Under-Allocated (' + qPct + '%)';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
+        }
+
+        // Roster list
+        var list = document.getElementById('adminRosterList');
+        if (!list) return;
+        list.innerHTML = '';
+        state.people.forEach(function (p, idx) {
+          var row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-4 py-2.5 hover:bg-slate-50';
+          row.innerHTML =
+            '<div class="flex items-center gap-3">' +
+              '<span class="w-7 text-xs font-bold text-slate-400">#' + (idx + 1) + '</span>' +
+              '<span class="text-sm font-semibold text-slate-900">' + p.name + '</span>' +
+            '</div>';
+
+          var btns = document.createElement('div');
+          btns.className = 'flex items-center gap-1';
+
+          var up = document.createElement('button');
+          up.type = 'button';
+          up.className = 'px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold disabled:opacity-30';
+          up.textContent = '↑';
+          up.disabled = idx === 0;
+          up.addEventListener('click', function () {
+            var tmp = state.people[idx - 1];
+            state.people[idx - 1] = state.people[idx];
+            state.people[idx] = tmp;
+            saveState();
+            renderAll();
+          });
+
+          var down = document.createElement('button');
+          down.type = 'button';
+          down.className = 'px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold disabled:opacity-30';
+          down.textContent = '↓';
+          down.disabled = idx === state.people.length - 1;
+          down.addEventListener('click', function () {
+            var tmp = state.people[idx + 1];
+            state.people[idx + 1] = state.people[idx];
+            state.people[idx] = tmp;
+            saveState();
+            renderAll();
+          });
+
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold ml-1';
+          del.textContent = 'Remove';
+          del.addEventListener('click', function () {
+            state.people.splice(idx, 1);
+            Object.keys(state.schedule).forEach(function (k) {
+              if (state.schedule[k] === p.id) delete state.schedule[k];
+            });
+            if (state.currentTurnIndex >= state.people.length) state.currentTurnIndex = 0;
+            saveState();
+            renderAll();
+            showToast('Removed ' + p.name + ' and cleaned up shifts.', 'info');
+          });
+
+          btns.appendChild(up);
+          btns.appendChild(down);
+          btns.appendChild(del);
+          row.appendChild(btns);
+          list.appendChild(row);
+        });
       }
 
       function renderAll() {
-        state = normalizeState(state);
-        renderEntryGate();
+        populateGateSelect();
         renderHeader();
-        renderTurnBanner();
-        renderWeekFilterBar();
-        renderDaysGrid();
+        renderTabs();
         renderCalendar();
-        renderRoster();
+        renderRosterTable();
         renderAdmin();
       }
 
-      function openModal(id) { document.getElementById(id).classList.add('open'); }
-      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-      function openDaySheet(dateKey) {
-        activeDaySheetKey = dateKey;
-        document.getElementById('daySheetTitle').textContent = formatShortDate(dateKey) + ' (' + dateKey + ')';
-        var slots = getSlotsForDate(dateKey);
-        var body = document.getElementById('daySheetBody');
-        body.innerHTML = slots.length ? slots.map(function (slot) {
-          var oid = getAssignment(dateKey, slot.key);
-          var owner = oid ? findPerson(oid) : null;
-          var isMine = owner && whoAmIId && Number(owner.id) === Number(whoAmIId);
-          return (
-            '<button type="button" class="slot-btn' + (owner ? (isMine ? ' taken-mine' : ' taken') : '') + '" data-slot-date="' + dateKey + '" data-slot-key="' + slot.key + '">' +
-              '<span class="slot-meta"><span class="slot-name">' + slot.name + '</span><span class="slot-type">' + (slot.isHoliday ? 'Holiday Quota' : 'Regular Cap') + '</span></span>' +
-              '<span class="slot-owner ' + (owner ? (isMine ? 'owner-mine' : 'owner-taken') : 'owner-open') + '">' + (owner ? owner.name : 'Claim') + '</span>' +
-            '</button>'
-          );
-        }).join('') : '<div class="card-sub">No shifts scheduled on this day.</div>';
-        openModal('daySheetModal');
-      }
-
-      // Event Listeners
-      document.addEventListener('click', function (e) {
-        var t = e.target;
-
-        var moveDirBtn = t.closest('[data-move-dir]');
-        if (moveDirBtn && adminUnlocked) {
-          var mId = Number(moveDirBtn.getAttribute('data-move-person'));
-          var curIdx = state.people.findIndex(function (p) { return Number(p.id) === mId; });
-          if (curIdx !== -1) {
-            movePersonToIndex(mId, curIdx + (moveDirBtn.getAttribute('data-move-dir') === 'up' ? -1 : 1));
-          }
-          return;
-        }
-
-        var removeBtn = t.closest('[data-remove-person]');
-        if (removeBtn && adminUnlocked) {
-          removePersonById(Number(removeBtn.getAttribute('data-remove-person')));
-          return;
-        }
-
-        if (t.id === 'btnSwitchUser') {
-          gateSatisfiedThisSession = false;
-          renderEntryGate();
-          return;
-        }
-
-        var closeBtn = t.closest('[data-close-modal]');
-        if (closeBtn) { closeModal(closeBtn.getAttribute('data-close-modal')); return; }
-
-        var tabBtn = t.closest('.tab-btn');
-        if (tabBtn) {
-          activeTab = tabBtn.getAttribute('data-tab');
-          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === tabBtn); });
-          document.querySelectorAll('.view-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'view-' + activeTab); });
-          renderAll();
-          return;
-        }
-
-        var wkBtn = t.closest('[data-wk-filter]');
-        if (wkBtn) { weekFilter = wkBtn.getAttribute('data-wk-filter'); renderWeekFilterBar(); renderDaysGrid(); return; }
-
-        var slotBtn = t.closest('[data-slot-date]');
-        if (slotBtn) {
-          handleSlotClick(slotBtn.getAttribute('data-slot-date'), slotBtn.getAttribute('data-slot-key'));
-          if (activeDaySheetKey) openDaySheet(activeDaySheetKey);
-          return;
-        }
-
-        var calCell = t.closest('[data-cal-date]');
-        if (calCell) { openDaySheet(calCell.getAttribute('data-cal-date')); return; }
-
-        var editBtn = t.closest('[data-edit-person]');
-        if (editBtn) {
-          var p = findPerson(editBtn.getAttribute('data-edit-person'));
-          if (!p) return;
-          document.getElementById('editPersonId').value = p.id;
-          document.getElementById('editRulesTitle').textContent = 'Edit Rules — ' + p.name;
-          document.getElementById('editPersonName').value = p.name;
-          document.getElementById('editPersonInitials').value = p.initials;
-          document.getElementById('editMaxEvening').value = p.maxEvening;
-          document.getElementById('editMaxEveRobot').value = p.maxEveRobot;
-          document.getElementById('editMaxNight').value = p.maxNight;
-          document.getElementById('editMaxWeekend').value = p.maxWeekend;
-          document.getElementById('editMaxWkndRobot').value = p.maxWkndRobot;
-          document.getElementById('editMaxHoliday').value = p.maxHoliday;
-          document.getElementById('editNoB2B').checked = !!p.noBackToBack;
-          document.getElementById('editNote').value = p.note || '';
-          openModal('editRulesModal');
-          return;
-        }
-
-        var holPresetBtn = t.closest('[data-hol-preset]');
-        if (holPresetBtn && adminUnlocked) {
-          var dk = document.getElementById('adminHolidayDate').value;
-          var pk = holPresetBtn.getAttribute('data-hol-preset');
-          if (pk === 'clear') delete state.dayOverrides[dk];
-          else if (HOLIDAY_PRESETS[pk]) state.dayOverrides[dk] = { mode: 'holiday', enabledKeys: HOLIDAY_PRESETS[pk].enabledKeys.slice() };
-          persistState('Updated holiday preset on ' + dk);
-          renderAll();
-          return;
-        }
-
-        var clearOvBtn = t.closest('[data-clear-override]');
-        if (clearOvBtn && adminUnlocked) {
-          delete state.dayOverrides[clearOvBtn.getAttribute('data-clear-override')];
-          persistState('Cleared day override');
-          renderAll();
-          return;
-        }
-
-        if (t.id === 'btnHeaderOverride') {
-          if (!adminUnlocked) {
-            activeTab = 'admin';
-            document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === 'admin'); });
-            document.querySelectorAll('.view-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'view-admin'); });
-            showToast('Unlock Admin PIN first to toggle Override.', 'error');
-            return;
-          }
-          state.adminOverride = !state.adminOverride;
-          persistState('Override ' + (state.adminOverride ? 'ON' : 'OFF'));
-          renderAll();
-        } else if (t.id === 'btnDoneNextTurn') {
-          var cur = getCurrentPerson();
-          if (state.selfOnlyDraft && !(state.adminOverride && adminUnlocked)) {
-            if (!whoAmIId || !cur || Number(whoAmIId) !== cur.id) {
-              showToast('Self-Only: Only ' + (cur ? cur.name : 'active person') + ' can end their turn.', 'error');
-              return;
-            }
-          }
-          if (state.people.length) {
-            state.currentTurnIndex = (state.currentTurnIndex + 1) % state.people.length;
-            persistState('Turn advanced to ' + getCurrentPerson().name);
-            renderAll();
-            showToast('Now it is ' + getCurrentPerson().name + '\'s turn!', 'success');
-          }
-        } else if (t.id === 'btnRosterRotate' || t.id === 'btnAdminRotate') {
-          if (t.id === 'btnRosterRotate' && !adminUnlocked) {
-            showToast('Unlock Admin tab to rotate the 6-week schedule.', 'error');
-            return;
-          }
-          rotateSchedulePlus6Weeks();
-        } else if (t.id === 'btnResetAmiraDec20' && adminUnlocked) {
-          resetToAmiraAndDec20();
-        } else if (t.id === 'btnLockAdmin') {
-          adminUnlocked = false;
-          state.adminOverride = false;
-          renderAll();
-        } else if (t.id === 'btnApplyStartDate' && adminUnlocked) {
-          var val = document.getElementById('adminStartDateInput').value;
-          if (val) {
-            state.startDate = val;
-            calViewDate = parseDateKey(val);
-            persistState('Set startDate to ' + val);
-            renderAll();
-          }
-        } else if (t.id === 'btnAdminAssign' && adminUnlocked) {
-          var ad = document.getElementById('adminAssignDate').value;
-          var as = document.getElementById('adminAssignShift').value;
-          var ap = Number(document.getElementById('adminAssignPerson').value);
-          if (ad && as && ap) {
-            setAssignment(ad, as, ap);
-            persistState('Admin assigned ' + ap + ' to ' + ad + ' ' + as);
-            renderAll();
-            showToast('Shift assigned!', 'success');
-          }
-        } else if (t.id === 'btnAdminClearShift' && adminUnlocked) {
-          var cd = document.getElementById('adminAssignDate').value;
-          var cs = document.getElementById('adminAssignShift').value;
-          if (cd && cs) {
-            setAssignment(cd, cs, null);
-            persistState('Admin cleared ' + cd + ' ' + cs);
-            renderAll();
-            showToast('Shift cleared.');
-          }
-        } else if (t.id === 'btnSaveHolidayQuota' && adminUnlocked) {
-          var qid = Number(document.getElementById('adminHolidayQuotaPerson').value);
-          var qval = Math.max(0, Number(document.getElementById('adminHolidayQuotaCount').value) || 0);
-          var qp = findPerson(qid);
-          if (qp) {
-            qp.maxHoliday = qval;
-            persistState('Set holiday quota for ' + qp.name + ' to ' + qval);
-            renderAll();
-            showToast('Saved Holiday Quota for ' + qp.name + ': ' + qval, 'success');
-          }
-        } else if (t.id === 'btnCalPrev') {
-          calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() - 1, 1);
-          renderCalendar();
-        } else if (t.id === 'btnCalNext') {
-          calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 1);
-          renderCalendar();
-        } else if (t.id === 'btnExportCsv') {
-          var rows = ['Date,Shift,Assigned'];
-          getBlockDates().forEach(function (dk) {
-            getSlotsForDate(dk).forEach(function (s) {
-              var oid = getAssignment(dk, s.key);
-              var p = oid ? findPerson(oid) : null;
-              rows.push('"' + dk + '","' + s.name + '","' + (p ? p.name : 'OPEN') + '"');
-            });
-          });
-          var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'calldraft-' + state.startDate + '.csv';
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast('Exported CSV.', 'success');
-        } else if (t.id === 'btnHeaderShare') {
-          var curP = getCurrentPerson();
-          document.getElementById('shareLinkInput').value = window.location.href;
-          document.getElementById('shareTextInput').value = 'CallDraft (' + state.startDate + '): It is ' + (curP ? curP.name : 'next') + '\'s turn to pick.';
-          document.getElementById('shareSyncSub').textContent = storageMode + ' · ' + cloudStatus;
-          openModal('shareModal');
-        } else if (t.id === 'btnCopyShareLink' || t.id === 'btnCopyTurnText') {
-          var inp = document.getElementById(t.id === 'btnCopyShareLink' ? 'shareLinkInput' : 'shareTextInput');
-          inp.select();
-          try { document.execCommand('copy'); showToast('Copied!', 'success'); } catch (err) { showToast('Copy manually.', 'error'); }
-        }
-      });
-
-      document.addEventListener('change', function (e) {
-        var t = e.target;
-        var moveSel = t.closest('[data-move-select]');
-        if (moveSel && adminUnlocked) {
-          movePersonToIndex(Number(moveSel.getAttribute('data-move-select')), Number(moveSel.value));
-          return;
-        }
-        if (t.id === 'whoAmISelect') {
-          whoAmIId = t.value ? Number(t.value) : null;
-          saveWhoAmI(whoAmIId);
-          gateSatisfiedThisSession = !!whoAmIId;
-          renderAll();
-        } else if (t.id === 'gateSelect') {
-          syncEntryGatePinVisibility();
-        } else if (t.id === 'adminOverrideCheck' && adminUnlocked) {
-          state.adminOverride = !!t.checked;
-          persistState('Override ' + (state.adminOverride ? 'ON' : 'OFF'));
-          renderAll();
-        } else if (t.id === 'adminAutoAdvanceCheck' && adminUnlocked) {
-          state.autoAdvance = !!t.checked;
-          persistState('Auto-advance ' + (state.autoAdvance ? 'ON' : 'OFF'));
-          renderAll();
-        } else if (t.id === 'adminSelfOnlyCheck' && adminUnlocked) {
-          state.selfOnlyDraft = !!t.checked;
-          persistState('Self-only ' + (state.selfOnlyDraft ? 'ON' : 'OFF'));
-          renderAll();
-        } else if (t.id === 'adminAssignDate' && adminUnlocked) {
-          adminAssignDate = t.value;
-          renderAdmin();
-        } else if (t.id === 'adminHolidayDate' && adminUnlocked) {
-          adminHolidayDate = t.value;
-          renderAdmin();
-        } else if (t.id === 'adminHolidayQuotaPerson' && adminUnlocked) {
-          var qp = findPerson(t.value);
-          if (qp) document.getElementById('adminHolidayQuotaCount').value = qp.maxHoliday;
-        }
-      });
-
-      document.getElementById('entryGateForm').addEventListener('submit', function (e) {
+      // Event Wiring
+      document.getElementById('gateSelect').addEventListener('change', syncGatePinUI);
+      document.getElementById('gateForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        var sel = document.getElementById('gateSelect');
-        var val = sel.value;
+        var val = document.getElementById('gateSelect').value;
+        var err = document.getElementById('gateError');
         if (!val) {
-          setGateError('Please select your name or Admin from the dropdown.');
+          err.textContent = 'Please select your name or Admin.';
+          err.style.display = 'block';
           return;
         }
-
         if (val === '__admin__') {
-          var pinInput = document.getElementById('gateAdminPinInput');
-          var pin = pinInput.value.trim();
+          var pin = (document.getElementById('gatePinInput').value || '').trim();
           if (pin !== state.adminPin) {
-            setGateError('Invalid Admin PIN. Default PIN is 1234.');
-            pinInput.focus();
+            err.textContent = 'Incorrect Admin PIN (default is 1234).';
+            err.style.display = 'block';
             return;
           }
-          adminUnlocked = true;
-          gateSatisfiedThisSession = true;
-          setGateError('');
-          pinInput.value = '';
-          activeTab = 'admin';
-          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === 'admin'); });
-          document.querySelectorAll('.view-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'view-admin'); });
+          isAdminSession = true;
+          activeUserId = null;
+          closeGate();
+          showToast('Signed in as Admin', 'success');
           renderAll();
-          showToast('Entered as Admin.', 'success');
           return;
         }
-
-        var person = findPerson(val);
-        if (!person) {
-          setGateError('Selected person was not found.');
-          return;
-        }
-
-        whoAmIId = person.id;
-        saveWhoAmI(whoAmIId);
-        gateSatisfiedThisSession = true;
-        setGateError('');
+        isAdminSession = false;
+        activeUserId = Number(val);
+        closeGate();
+        var me = state.people.find(function (p) { return p.id === activeUserId; });
+        showToast('Welcome, ' + (me ? me.name : 'Team Member') + '!', 'success');
         renderAll();
-        showToast('Signed in as ' + person.name, 'success');
       });
 
-      document.getElementById('adminUnlockForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var pin = document.getElementById('adminPinInput').value.trim();
-        if (pin !== state.adminPin) {
-          showToast('Incorrect PIN (default 1234).', 'error');
-          return;
-        }
-        adminUnlocked = true;
-        gateSatisfiedThisSession = true;
-        document.getElementById('adminPinInput').value = '';
-        renderAll();
-        showToast('Admin unlocked.', 'success');
+      document.getElementById('switchUserBtn').addEventListener('click', openGate);
+      document.getElementById('openGateForAdminBtn').addEventListener('click', openGate);
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeTab = btn.getAttribute('data-tab');
+          renderTabs();
+        });
       });
 
-      document.getElementById('adminAddPersonForm').addEventListener('submit', function (e) {
+      document.getElementById('advanceTurnBtn').addEventListener('click', function () {
+        if (!state.people.length) return;
+        state.currentTurnIndex = (state.currentTurnIndex + 1) % state.people.length;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('adminStartDate').addEventListener('change', function (e) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) {
+          state.startDate = e.target.value;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('selfOnlyToggle').addEventListener('click', function () {
+        state.selfOnlyDraft = !state.selfOnlyDraft;
+        saveState();
+        renderAdmin();
+      });
+
+      document.getElementById('rotateScheduleBtn').addEventListener('click', function () {
+        if (state.people.length > 1) {
+          var last = state.people.pop();
+          state.people.unshift(last);
+        }
+        state.startDate = addDays(state.startDate, BLOCK_DAYS);
+        state.currentTurnIndex = 0;
+        state.schedule = {};
+        state.people.forEach(function (p) {
+          p.maxEvening = 0;
+          p.maxEveRobot = 0;
+          p.maxNight = 0;
+          p.maxWeekend = 0;
+          p.maxWkndRobot = 0;
+          p.maxHoliday = 0;
+        });
+        saveState();
+        renderAll();
+        showToast('Rotated 16→1, advanced 6 weeks, and zeroed all quotas!', 'success');
+      });
+
+      document.getElementById('resetDefaultBtn').addEventListener('click', function () {
+        state = createDefaultState();
+        saveState();
+        renderAll();
+        showToast('Reset to Amira on top & Dec 20, 2026!', 'success');
+      });
+
+      document.getElementById('addPersonForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        if (!adminUnlocked) return;
-        var nameInput = document.getElementById('addPersonName');
-        var posSel = document.getElementById('addPersonPosition');
-        addPersonAtPosition(nameInput.value, posSel.value);
+        var nameInput = document.getElementById('newPersonName');
+        var posInput = document.getElementById('newPersonPos');
+        var name = (nameInput.value || '').trim().toUpperCase();
+        if (!name) return;
+        var pos = Math.max(1, Math.min(state.people.length + 1, Number(posInput.value) || (state.people.length + 1)));
+        var maxId = state.people.reduce(function (m, p) { return Math.max(m, p.id); }, 0);
+        state.people.splice(pos - 1, 0, {
+          id: maxId + 1,
+          name: name,
+          maxEvening: 0, maxEveRobot: 0, maxNight: 0, maxWeekend: 0, maxWkndRobot: 0, maxHoliday: 0
+        });
         nameInput.value = '';
-      });
-
-      document.addEventListener('dragstart', function (e) {
-        var row = e.target.closest('[data-drag-person]');
-        if (!row || !adminUnlocked) return;
-        draggedPersonId = Number(row.getAttribute('data-drag-person'));
-        row.classList.add('dragging');
-      });
-
-      document.addEventListener('dragover', function (e) {
-        if (e.target.closest('[data-drag-person]') && adminUnlocked) e.preventDefault();
-      });
-
-      document.addEventListener('drop', function (e) {
-        var row = e.target.closest('[data-drag-person]');
-        if (!row || !adminUnlocked || draggedPersonId == null) return;
-        e.preventDefault();
-        var targetId = Number(row.getAttribute('data-drag-person'));
-        var targetIdx = state.people.findIndex(function (p) { return Number(p.id) === targetId; });
-        if (targetIdx !== -1) movePersonToIndex(draggedPersonId, targetIdx);
-        draggedPersonId = null;
-      });
-
-      document.addEventListener('dragend', function (e) {
-        var row = e.target.closest('[data-drag-person]');
-        if (row) row.classList.remove('dragging');
-        draggedPersonId = null;
-      });
-
-      document.getElementById('editRulesForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var pid = Number(document.getElementById('editPersonId').value);
-        var p = findPerson(pid);
-        if (!p) return;
-        p.name = document.getElementById('editPersonName').value.trim() || p.name;
-        p.initials = document.getElementById('editPersonInitials').value.trim().toUpperCase() || makeInitials(p.name);
-        p.maxEvening = Math.max(0, Number(document.getElementById('editMaxEvening').value) || 0);
-        p.maxEveRobot = Math.max(0, Number(document.getElementById('editMaxEveRobot').value) || 0);
-        p.maxNight = Math.max(0, Number(document.getElementById('editMaxNight').value) || 0);
-        p.maxWeekend = Math.max(0, Number(document.getElementById('editMaxWeekend').value) || 0);
-        p.maxWkndRobot = Math.max(0, Number(document.getElementById('editMaxWkndRobot').value) || 0);
-        p.maxHoliday = Math.max(0, Number(document.getElementById('editMaxHoliday').value) || 0);
-        p.noBackToBack = !!document.getElementById('editNoB2B').checked;
-        p.note = document.getElementById('editNote').value.trim();
-        persistState('Updated rules for ' + p.name);
-        closeModal('editRulesModal');
+        posInput.value = state.people.length + 1;
+        saveState();
         renderAll();
-        showToast('Saved rules for ' + p.name, 'success');
+        showToast('Added ' + name + ' at position #' + pos, 'success');
       });
 
-      // Optional Firebase init (never blocks rendering)
-      try {
-        if (window.firebase && firebaseConfig && firebaseConfig.apiKey) {
-          var app = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(firebaseConfig);
-          db = app.firestore();
-          docRef = db.collection('drafts').doc('vhc-fa-call-main');
-          docRef.onSnapshot(function (snap) {
-            if (snap && snap.exists) {
-              var remote = normalizeState(snap.data());
-              if (remote.updatedAt > state.updatedAt) {
-                state = remote;
-                saveLocalState(state);
-                renderAll();
-              }
-            }
-            cloudStatus = 'Synced';
-            renderSyncPill();
-          }, function () {
-            cloudStatus = 'Offline / Blocked';
-            renderSyncPill();
-          });
-        }
-      } catch (e) {
-        cloudStatus = 'Offline / Blocked';
-      }
+      // Immediate first paint & defensive dropdown population
+      populateGateSelect();
+      renderAll();
+      if (!gateDismissed) openGate();
 
-      function initApp() {
-        state = normalizeState(state);
-        window.populateGateSelect(state.people, whoAmIId ? String(whoAmIId) : '');
-        renderAll();
-        if (typeof window.requestAnimationFrame === 'function') {
-          window.requestAnimationFrame(function () {
-            window.populateGateSelect(state.people, whoAmIId ? String(whoAmIId) : '');
-          });
-        }
-        setTimeout(function () {
-          window.populateGateSelect(state.people, whoAmIId ? String(whoAmIId) : '');
-        }, 0);
+      document.addEventListener('DOMContentLoaded', function () { populateGateSelect(); });
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(function () { populateGateSelect(); });
       }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-      } else {
-        initApp();
-      }
+      setTimeout(function () { populateGateSelect(); }, 0);
     })();
   </script>
 </body>
