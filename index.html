@@ -5,40 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CallDraft — VHC FA On-Call Shift Draft</title>
   <style>
-    /* =====================================================================
-       DESIGN TOKENS & RESET
-       ===================================================================== */
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
       --text: #0f172a;
       --text-muted: #475569;
-      --text-light: #64748b;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --indigo: #4f46e5;
-      --indigo-soft: #eef2ff;
-      --success: #16a34a;
-      --success-soft: #dcfce7;
-      --warning: #d97706;
-      --warning-soft: #fef3c7;
       --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --radius-sm: 8px;
-      --radius-md: 12px;
+      --danger-hover: #b91c1c;
+      --success: #16a34a;
+      --radius: 12px;
       --radius-lg: 16px;
-      --radius-xl: 20px;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.18);
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -46,311 +35,239 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      font-size: 14px;
       line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 14px;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* =====================================================================
-       STICKY HEADER & NAVIGATION
-       ===================================================================== */
+    /* High-Contrast Shift Color Palette */
+    .shift-eve        { background: #dbeafe; color: #1e3a8a; border: 1px solid #2563eb; border-left: 4px solid #2563eb; }
+    .shift-eveRobot   { background: #f3e8ff; color: #581c87; border: 1px solid #9333ea; border-left: 4px solid #9333ea; }
+    .shift-night      { background: #334155; color: #f8fafc; border: 1px solid #0f172a; border-left: 4px solid #0f172a; }
+    .shift-wknd24     { background: #dcfce7; color: #14532d; border: 1px solid #16a34a; border-left: 4px solid #16a34a; }
+    .shift-wkndRobot8 { background: #cffafe; color: #164e63; border: 1px solid #0891b2; border-left: 4px solid #0891b2; }
+    .shift-hol8       { background: #ffedd5; color: #7c2d12; border: 1px solid #ea580c; border-left: 4px solid #ea580c; }
+    .shift-hol24      { background: #fee2e2; color: #7f1d1d; border: 1px solid #dc2626; border-left: 4px solid #dc2626; }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .legend-pill.shift-eve,
+    .legend-pill.shift-eveRobot,
+    .legend-pill.shift-night,
+    .legend-pill.shift-wknd24,
+    .legend-pill.shift-wkndRobot8,
+    .legend-pill.shift-hol8,
+    .legend-pill.shift-hol24 {
+      border-left-width: 1px;
+    }
+
+    /* Header */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
     }
-
     .header-inner {
-      max-width: 1280px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 12px 16px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-
-    .brand-block {
+    .brand {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
+      flex-direction: column;
+      gap: 1px;
     }
-
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 14px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
-    }
-
     .brand-title {
-      margin: 0;
       font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-
     .brand-sub {
-      margin: 0;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
+      font-size: 11px;
+      color: #94a3b8;
     }
-
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-
-    .user-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+    .user-badge {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: var(--indigo-soft);
-      color: var(--indigo);
       font-size: 12px;
       font-weight: 700;
-      border: 1px solid #c7d2fe;
+    }
+    .user-badge.is-admin {
+      background: #7c2d12;
+      border-color: #ea580c;
+      color: #ffedd5;
     }
 
-    .tab-bar-wrap {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0 16px 10px;
+    /* Tabs */
+    .nav-tabs {
+      max-width: 1200px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 6px;
     }
-
-    .segmented-tabs {
-      display: inline-flex;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      gap: 4px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
+    .nav-tab {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 7px 14px;
       font-weight: 700;
       font-size: 13px;
-      padding: 8px 16px;
-      min-height: 38px;
-      border-radius: 9px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-tab.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
     }
 
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--primary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* =====================================================================
-       LAYOUT & CARDS
-       ===================================================================== */
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card-title {
-      margin: 0 0 4px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .card-sub {
-      margin: 0 0 14px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 16px;
-    }
-
-    /* =====================================================================
-       BUTTONS & INPUTS
-       ===================================================================== */
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 13px;
-      padding: 9px 14px;
-      min-height: 40px;
-      border-radius: var(--radius-md);
       cursor: pointer;
-      transition: all 0.14s ease;
-      text-decoration: none;
+      border: 1px solid transparent;
+      min-height: 38px;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
     }
-
-    .btn:hover:not(:disabled) {
-      background: var(--surface-alt);
-      border-color: #94a3b8;
+    .btn:active {
+      transform: scale(0.98);
     }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-    }
-
-    .btn-danger {
-      background: var(--danger-soft);
-      border-color: #fca5a5;
-      color: #991b1b;
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: #fecaca;
-    }
-
-    .btn-success {
-      background: var(--success-soft);
-      border-color: #86efac;
-      color: #166534;
-    }
-
     .btn-sm {
-      min-height: 32px;
       padding: 5px 10px;
       font-size: 12px;
-      border-radius: 9px;
+      min-height: 32px;
+      border-radius: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-secondary { background: #ffffff; color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-dark-ghost { background: #1e293b; color: #f8fafc; border-color: #475569; }
+    .btn-dark-ghost:hover { background: #334155; }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 12px 60px;
     }
 
-    .input, .select {
-      width: 100%;
-      padding: 10px 12px;
-      min-height: 42px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .input:focus, .select:focus {
-      outline: 2px solid rgba(37, 99, 235, 0.25);
-      border-color: var(--primary);
-    }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-
-    /* =====================================================================
-       ALERTS & BANNERS
-       ===================================================================== */
-    .alert {
-      padding: 11px 14px;
-      border-radius: var(--radius-md);
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 999px;
       font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 14px;
-      border: 1px solid transparent;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      max-width: 92vw;
+      text-align: center;
     }
+    .toast.error { background: #991b1b; }
+    .toast.success { background: #166534; }
 
-    .alert-info {
-      background: var(--primary-soft);
-      border-color: #bfdbfe;
-      color: #1e40af;
+    /* Active Drafter Banner */
+    .drafter-banner {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-left: 5px solid #2563eb;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-
-    .alert-warn {
-      background: var(--warning-soft);
-      border-color: #fde68a;
-      color: #92400e;
-    }
-
-    .alert-success {
-      background: var(--success-soft);
+    .drafter-banner.your-turn {
+      background: #f0fdf4;
       border-color: #86efac;
-      color: #166534;
+      border-left-color: #16a34a;
+    }
+    .drafter-banner.done {
+      background: #f0fdf4;
+      border-color: #86efac;
+      border-left-color: #15803d;
+    }
+    .drafter-banner-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .drafter-banner-sub {
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
-    .alert-error {
-      background: var(--danger-soft);
-      border-color: #fca5a5;
-      color: #991b1b;
-    }
-
-    /* =====================================================================
-       STICKY PERSONAL REQUIREMENTS STRIP (MEMBERS ONLY)
-       ===================================================================== */
+    /* Sticky Personal Requirements Strip */
     .my-req-strip {
       position: sticky;
-      top: 102px;
+      top: 96px;
       z-index: 30;
       background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid #c7d2fe;
+      border: 1px solid #93c5fd;
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-md);
-      padding: 11px 14px;
-      margin-bottom: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
     }
-
     .my-req-top {
       display: flex;
       flex-wrap: wrap;
@@ -358,44 +275,36 @@
       justify-content: space-between;
       gap: 8px;
     }
-
     .my-req-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--indigo);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      color: var(--primary);
     }
-
     .my-req-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
     }
-
     .req-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       background: #f1f5f9;
       color: var(--text);
       border: 1px solid var(--border-strong);
     }
-
     .req-pill.met {
       background: #dcfce7;
       color: #166534;
-      border-color: #86efac;
+      border-color: #16a34a;
     }
-
     .my-picks-drawer {
       margin-top: 10px;
       padding-top: 10px;
@@ -403,1468 +312,1568 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 230px;
+      max-height: 220px;
       overflow-y: auto;
     }
-
-    .my-pick-row {
+    .pick-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 10px;
       font-size: 12px;
-      font-weight: 700;
     }
 
-    .my-pick-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .my-pick-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    /* =====================================================================
-       VIEW CONTROLS & LEGEND
-       ===================================================================== */
-    .toolbar {
+    /* Controls & View Toggle */
+    .cal-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      margin-bottom: 12px;
     }
-
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: var(--shadow-sm);
+    }
     .legend-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 12px;
+      margin-bottom: 12px;
     }
 
-    .legend-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-
-    /* Shift color palette */
-    .shift-eve        { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
-    .shift-eveRobot   { background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
-    .shift-night      { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
-    .shift-wknd24     { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-    .shift-wkndRobot8 { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
-    .shift-hol8       { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
-    .shift-hol24      { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
-
-    /* =====================================================================
-       MONTHLY GRID VIEW
-       ===================================================================== */
-    .grid-dow-row {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .grid-dow {
-      text-align: center;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      padding: 4px 0;
-    }
-
-    .grid-days {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .day-cell {
+    /* Monthly Grid */
+    .month-scroll {
+      width: 100%;
+      overflow-x: auto;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px;
-      min-height: 126px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(112px, 1fr));
+      min-width: 784px;
+    }
+    .dow-header {
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 8px 4px;
+      letter-spacing: 0.05em;
+    }
+    .cal-cell {
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px;
+      min-height: 110px;
+      background: #ffffff;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-width: 0;
+      gap: 5px;
     }
-
-    .day-cell.holiday-cell {
-      background: #fff1f2;
-      border-color: #fda4af;
+    .cal-cell.outside {
+      background: #f8fafc;
+      opacity: 0.55;
     }
-
-    .day-cell.weekend-cell {
-      background: #fffbeb;
+    .cal-cell.weekend {
+      background: #f8fafc;
     }
-
-    .day-cell-head {
+    .cal-cell.holiday {
+      background: #fff7ed;
+    }
+    .cell-date-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      margin-bottom: 2px;
-    }
-
-    .day-date-btn {
+      width: 100%;
       border: none;
       background: transparent;
-      color: var(--text);
-      font-weight: 800;
-      font-size: 12px;
-      padding: 2px 5px;
+      padding: 2px 3px;
       border-radius: 6px;
       cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
       text-align: left;
     }
-
-    .day-date-btn:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
+    .cell-date-btn:hover {
+      background: #e2e8f0;
     }
-
-    .hol-tag {
-      font-size: 9.5px;
+    .hol-badge {
+      background: #ea580c;
+      color: #fff;
+      font-size: 9px;
       font-weight: 800;
-      background: #e11d48;
-      color: #ffffff;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
-      white-space: nowrap;
+      text-transform: uppercase;
     }
-
     .shift-chip {
       width: 100%;
       text-align: left;
-      border: 1px solid transparent;
-      border-radius: 7px;
-      padding: 4px 6px;
-      font-size: 10.5px;
-      font-weight: 700;
+      padding: 5px 7px;
+      border-radius: 8px;
       cursor: pointer;
+      font-size: 11px;
+      line-height: 1.25;
       display: flex;
       flex-direction: column;
       gap: 1px;
-      transition: transform 0.1s ease, filter 0.1s ease;
+      transition: transform 0.05s, filter 0.1s;
     }
-
+    .shift-chip:active {
+      transform: scale(0.98);
+    }
     .shift-chip:hover {
-      filter: brightness(0.97);
-      transform: translateY(-1px);
+      filter: brightness(0.96);
     }
-
-    .shift-chip-sub {
-      font-size: 9.5px;
-      font-weight: 600;
-      opacity: 0.9;
+    .chip-title {
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .chip-assignee {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.92;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .chip-open {
+      font-style: italic;
+      opacity: 0.78;
+    }
 
-    /* =====================================================================
-       DAILY VIEW
-       ===================================================================== */
+    /* Daily View */
+    .daily-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+    }
     .daily-nav {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-
-    .daily-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
+    .daily-select {
+      flex: 1;
+      min-width: 170px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 700;
     }
-
-    .daily-slot-card {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      background: var(--surface);
+    .daily-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .daily-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .daily-slots {
       display: flex;
       flex-direction: column;
+      gap: 10px;
+    }
+    .daily-slot-card {
+      padding: 14px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-
-    /* =====================================================================
-       LIST VIEW
-       ===================================================================== */
-    .list-day-card {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      padding: 12px 14px;
-      margin-bottom: 10px;
+    .daily-slot-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .daily-slot-name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .daily-slot-meta {
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.9;
     }
 
+    /* List View */
+    .list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .list-day {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .list-day.holiday {
+      border-color: #ea580c;
+      background: #fff7ed;
+    }
     .list-day-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+    .list-day-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
     }
 
-    .list-slots {
+    /* Admin Cards & Tables */
+    .admin-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
-
-    /* =====================================================================
-       ADMIN COVERAGE & ROSTER TABLES
-       ===================================================================== */
-    .kpi-grid {
+    .stat-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
     }
-
-    .kpi-card {
+    .stat-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
+      border-radius: 12px;
+      padding: 10px 12px;
     }
-
-    .kpi-label {
+    .stat-label {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--text-muted);
     }
-
-    .kpi-value {
-      font-size: 22px;
+    .stat-val {
+      font-size: 20px;
       font-weight: 800;
-      color: var(--text);
       margin-top: 2px;
     }
-
-    .kpi-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
     }
-
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .progress-fill.green {
+      background: var(--success);
+    }
     .table-wrap {
+      width: 100%;
       overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
     }
-
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12.5px;
     }
-
     th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
+      padding: 7px 6px;
+      border-bottom: 1px solid #e2e8f0;
       text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 800;
       white-space: nowrap;
     }
-
-    th {
-      background: var(--surface-alt);
+    .q-input {
+      width: 52px;
+      padding: 5px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .name-input {
+      min-width: 120px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-weight: 700;
+    }
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 140px;
+      flex: 1;
+    }
+    .field label {
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--text-muted);
-      font-size: 11.5px;
+      text-transform: uppercase;
     }
-
-    .quota-input {
-      width: 56px;
-      padding: 4px 6px;
+    .field input, .field select {
+      padding: 8px 10px;
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 600;
+    }
+    .add-emp-panel {
+      background: #f8fafc;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
 
-    /* =====================================================================
-       MODALS (ENTRY GATE & SHIFT DETAIL)
-       ===================================================================== */
-    .modal-backdrop {
+    /* Modals */
+    .modal-overlay {
       position: fixed;
       inset: 0;
       z-index: 100;
       background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      padding: 18px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--surface);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-lg);
-      padding: 20px;
-      border: 1px solid var(--border);
+      position: relative;
     }
-
-    .modal-head {
+    .modal-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
-
     .modal-title {
-      margin: 0;
       font-size: 18px;
       font-weight: 800;
-      color: var(--text);
+      margin: 0;
     }
-
-    .modal-close-x {
-      width: 36px;
-      height: 36px;
+    .modal-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .modal-x {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #0f172a;
+      width: 34px;
+      height: 34px;
       border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      color: var(--text);
       font-size: 20px;
-      font-weight: 700;
       line-height: 1;
+      font-weight: 700;
       cursor: pointer;
-      display: grid;
-      place-items: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
-
-    .modal-close-x:hover {
+    .modal-x:hover {
       background: #e2e8f0;
     }
-
-    .modal-foot {
+    .info-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .info-blue { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+    .info-red { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .info-green { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .modal-footer {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* =====================================================================
-       TOAST
-       ===================================================================== */
-    .toast-wrap {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: min(92vw, 420px);
-      pointer-events: none;
-    }
-
-    .toast-item {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: var(--shadow-lg);
-      text-align: center;
-    }
-
-    @media (max-width: 768px) {
-      .grid-days, .grid-dow-row {
-        gap: 3px;
-      }
-      .day-cell {
-        min-height: 98px;
-        padding: 4px;
-        border-radius: 8px;
-      }
-      .shift-chip {
-        padding: 3px 4px;
-        font-size: 9.5px;
-      }
-      .my-req-strip {
-        top: 112px;
-      }
+      margin-top: 14px;
     }
   </style>
 </head>
 <body>
-  <!-- =====================================================================
-       STICKY HEADER
-       ===================================================================== -->
+
+  <!-- Header -->
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand-block">
-        <div class="brand-badge">CD</div>
-        <div>
-          <h1 class="brand-title">CallDraft</h1>
-          <p class="brand-sub" id="blockRangeLabel">VHC FA On-Call Shift Draft • 2026-12-20 to 2027-01-30</p>
-        </div>
+      <div class="brand">
+        <div class="brand-title">📅 CallDraft — VHC FA On-Call Shift Draft</div>
+        <div class="brand-sub" id="headerBlockSub">Block: 2026-12-20 to 2027-01-30 (42 days)</div>
       </div>
       <div class="header-actions">
-        <span class="user-chip" id="currentUserChip">Guest</span>
-        <button type="button" class="btn btn-sm" id="switchUserBtn">Switch User</button>
+        <span class="user-badge" id="currentUserBadge">Not signed in</span>
+        <button type="button" class="btn btn-sm btn-dark-ghost" id="btnSwitchUser">Switch User</button>
       </div>
     </div>
-    <div class="tab-bar-wrap">
-      <nav class="segmented-tabs" aria-label="Primary Navigation">
-        <button type="button" class="tab-btn active" data-tab="calendar" id="calendarTabBtn">Calendar</button>
-        <button type="button" class="tab-btn hidden" data-tab="admin" id="adminTabBtn">Admin</button>
-      </nav>
+    <div class="nav-tabs" id="navTabs">
+      <button type="button" class="nav-tab active" data-tab="calendar" id="tabBtnCalendar">Calendar</button>
+      <button type="button" class="nav-tab hidden" data-tab="admin" id="tabBtnAdmin">Admin</button>
     </div>
   </header>
 
-  <!-- =====================================================================
-       MAIN CONTENT
-       ===================================================================== -->
   <main class="container">
-    <div id="activeDrafterBanner" class="alert alert-info"></div>
+    <!-- Calendar Tab -->
+    <section id="tabCalendar">
+      <div id="drafterBanner" class="drafter-banner">
+        <div>
+          <div class="drafter-banner-text" id="drafterBannerText">Loading draft order…</div>
+          <div class="drafter-banner-sub" id="drafterBannerSub"></div>
+        </div>
+      </div>
 
-    <!-- CALENDAR TAB -->
-    <section id="tab-calendar">
-      <!-- Compact Sticky My Requirements Strip (Members Only) -->
-      <div id="myRequirementsStrip" class="my-req-strip hidden">
+      <!-- Sticky Personal Requirements Strip (Members Only) -->
+      <div id="myReqStrip" class="my-req-strip hidden">
         <div class="my-req-top">
-          <div class="my-req-label">
-            <span>My Requirements</span>
-            <span id="myReqSummary" style="color:var(--text-muted);font-weight:700;"></span>
+          <div>
+            <span class="my-req-label" id="myReqOwnerLabel">My Requirements</span>
+            <span id="myReqSummaryText" style="font-size:12px;font-weight:700;margin-left:8px;color:#0f172a;"></span>
           </div>
-          <button type="button" class="btn btn-sm" id="toggleMyPicksBtn">My Picks (0)</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btnTogglePicksDrawer">My Picks (0)</button>
         </div>
-        <div id="myReqPills" class="my-req-pills"></div>
-        <div id="myPicksDrawer" class="my-picks-drawer hidden"></div>
+        <div class="my-req-pills" id="myReqPills"></div>
+        <div class="my-picks-drawer hidden" id="myPicksDrawer"></div>
       </div>
 
-      <!-- View Switcher & Legend -->
-      <div class="card">
-        <div class="toolbar">
-          <div class="segmented-tabs" role="group" aria-label="Calendar View Mode">
-            <button type="button" class="tab-btn active" id="viewGridBtn">Monthly Grid</button>
-            <button type="button" class="tab-btn" id="viewDailyBtn">Daily View</button>
-            <button type="button" class="tab-btn" id="viewListBtn">List View</button>
-          </div>
-          <div style="font-size:12px;color:var(--text-muted);font-weight:600;" id="draftOrderHint"></div>
+      <!-- View Controls -->
+      <div class="cal-controls">
+        <div class="segmented" role="tablist" aria-label="Calendar view mode">
+          <button type="button" class="seg-btn active" data-view="month" id="viewBtnMonth">Monthly Grid</button>
+          <button type="button" class="seg-btn" data-view="daily" id="viewBtnDaily">Daily View</button>
+          <button type="button" class="seg-btn" data-view="list" id="viewBtnList">List View</button>
         </div>
-        <div class="legend-row">
-          <span class="legend-pill shift-eve">Eve (5p–11p, 6h)</span>
-          <span class="legend-pill shift-eveRobot">Eve Robot (5p–11p, 6h)</span>
-          <span class="legend-pill shift-night">Night (11p–6:30a, 8h)</span>
-          <span class="legend-pill shift-wknd24">Wknd 24h</span>
-          <span class="legend-pill shift-wkndRobot8">Wknd Rob 8h</span>
-          <span class="legend-pill shift-hol8">Hol 8h</span>
-          <span class="legend-pill shift-hol24">Hol 24h</span>
+        <div style="font-size:12px;color:#475569;font-weight:600;" id="calHintText">
+          Tap any shift to claim, drop, or manage.
         </div>
       </div>
 
-      <!-- Monthly Grid Container -->
-      <div id="calendarGridContainer" class="card"></div>
+      <!-- Color Legend -->
+      <div class="legend-row" id="legendRow"></div>
 
-      <!-- Daily View Container -->
-      <div id="calendarDailyContainer" class="card hidden"></div>
+      <!-- Monthly Grid View -->
+      <div id="viewMonth" class="month-scroll">
+        <div class="month-grid" id="monthGrid"></div>
+      </div>
 
-      <!-- List View Container -->
-      <div id="calendarListContainer" class="hidden"></div>
+      <!-- Daily View -->
+      <div id="viewDaily" class="daily-card hidden">
+        <div class="daily-nav">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPrevDay">← Prev Day</button>
+          <select id="dailyDateSelect" class="daily-select" aria-label="Select date"></select>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnNextDay">Next Day →</button>
+        </div>
+        <div class="daily-head">
+          <div>
+            <div class="daily-title" id="dailyTitle"></div>
+            <div style="font-size:12.5px;color:#475569;font-weight:600;" id="dailyTypeLabel"></div>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary hidden" id="btnDailyHolidayToggle">Toggle Holiday (8h + 24h)</button>
+        </div>
+        <div class="daily-slots" id="dailySlots"></div>
+      </div>
+
+      <!-- List View -->
+      <div id="viewList" class="list-wrap hidden"></div>
     </section>
 
-    <!-- ADMIN TAB -->
-    <section id="tab-admin" class="hidden">
-      <!-- Live 6-Week Shift Coverage & Allocation Tracker -->
-      <div class="card">
-        <h2 class="card-title">6-Week Shift Coverage &amp; Allocation Tracker</h2>
-        <p class="card-sub">Live quota allocation vs. drafted/filled coverage across the 42-day block.</p>
-        <div class="kpi-grid" id="coverageKpis"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>Hours/Shift</th>
-                <th>Quota Allocated</th>
-                <th>Filled / Drafted</th>
-                <th>Remaining</th>
-              </tr>
-            </thead>
-            <tbody id="coverageTableBody"></tbody>
-          </table>
-        </div>
-      </div>
+    <!-- Admin Tab -->
+    <section id="tabAdmin" class="hidden">
+      <div class="admin-grid">
 
-      <div class="grid-2">
-        <!-- Direct Admin Shift Assignment -->
+        <!-- Coverage & Allocation Tracker -->
         <div class="card">
-          <h2 class="card-title">Direct Shift Assignment</h2>
-          <p class="card-sub">Assign or clear any shift directly with optional conflict/quota overrides.</p>
-          <div style="margin-bottom:10px;">
-            <label class="field-label" for="adminAssignDate">Date</label>
-            <select class="select" id="adminAssignDate"></select>
+          <div class="card-title">
+            <span>6-Week Shift Coverage &amp; Allocation Tracker</span>
+            <span style="font-size:12px;color:#475569;font-weight:600;" id="covRangeBadge"></span>
           </div>
-          <div style="margin-bottom:10px;">
-            <label class="field-label" for="adminAssignSlot">Shift Slot</label>
-            <select class="select" id="adminAssignSlot"></select>
-          </div>
-          <div style="margin-bottom:10px;">
-            <label class="field-label" for="adminAssignPerson">Assignee</label>
-            <select class="select" id="adminAssignPerson"></select>
-          </div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:12px;cursor:pointer;">
-            <input type="checkbox" id="adminOverrideConflicts" />
-            Override time conflicts &amp; mutual exclusions
-          </label>
-          <button type="button" class="btn btn-primary" id="adminAssignSaveBtn">Save Shift Assignment</button>
-        </div>
-
-        <!-- Schedule Rotation, Reset & Security -->
-        <div class="card">
-          <h2 class="card-title">Schedule Cycle &amp; Security</h2>
-          <p class="card-sub">Rotate the 6-week block forward (moves last person to #1), reset draft picks, or change the Admin PIN.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
-            <button type="button" class="btn btn-primary" id="rotateScheduleBtn">Rotate Schedule (+6 Weeks)</button>
-            <button type="button" class="btn btn-danger" id="resetDraftBtn">Reset Draft Picks</button>
-          </div>
-          <div style="border-top:1px solid var(--border);padding-top:12px;">
-            <label class="field-label" for="newAdminPinInput">Change Admin PIN (4+ digits)</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input type="password" class="input" id="newAdminPinInput" placeholder="New PIN" style="max-width:160px;" />
-              <input type="password" class="input" id="confirmAdminPinInput" placeholder="Confirm PIN" style="max-width:160px;" />
-              <button type="button" class="btn" id="changePinBtn">Update PIN</button>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-label">Quota Allocation</div>
+              <div class="stat-val" id="statAllocPct">0%</div>
+              <div style="font-size:11.5px;color:#475569;" id="statAllocSub">0 / 0 slots</div>
+              <div class="progress-bar"><div class="progress-fill" id="barAlloc" style="width:0%"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Drafted / Filled</div>
+              <div class="stat-val" id="statFilledPct">0%</div>
+              <div style="font-size:11.5px;color:#475569;" id="statFilledSub">0 / 0 slots</div>
+              <div class="progress-bar"><div class="progress-fill green" id="barFilled" style="width:0%"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Total Quota Hours</div>
+              <div class="stat-val" id="statTotalHours">0h</div>
+              <div style="font-size:11.5px;color:#475569;" id="statRosterCount">16 employees</div>
             </div>
           </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Shift Category</th>
+                  <th>Hrs</th>
+                  <th>Quota Allocated</th>
+                  <th>Filled / Available</th>
+                  <th>Remaining Unfilled</th>
+                </tr>
+              </thead>
+              <tbody id="coverageBody"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
 
-      <!-- Block Time Frame Card -->
-      <div class="card">
-        <h2 class="card-title">Block Time Frame</h2>
-        <p class="card-sub">Adjust when the draft schedule begins and ends. All calendar views, daily navigation, and coverage trackers update dynamically.</p>
-        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;">
-          <div>
-            <label class="field-label" for="adminBlockStart">Start Date</label>
-            <input type="date" class="input" id="adminBlockStart" style="min-width:170px;" />
+        <!-- Block Time Frame -->
+        <div class="card">
+          <div class="card-title">Block Time Frame</div>
+          <div class="field-row">
+            <div class="field">
+              <label for="adminStartDate">Start Date</label>
+              <input type="date" id="adminStartDate" />
+            </div>
+            <div class="field">
+              <label for="adminEndDate">End Date</label>
+              <input type="date" id="adminEndDate" />
+            </div>
+            <button type="button" class="btn btn-primary" id="btnApplyDates">Apply Date Range</button>
           </div>
-          <div>
-            <label class="field-label" for="adminBlockEnd">End Date</label>
-            <input type="date" class="input" id="adminBlockEnd" style="min-width:170px;" />
-          </div>
-          <button type="button" class="btn btn-primary" id="applyDateRangeBtn">Apply Date Range</button>
         </div>
-      </div>
 
-      <!-- Roster & Quotas Editor -->
-      <div class="card">
-        <div class="toolbar" style="margin-bottom:10px;">
-          <div>
-            <h2 class="card-title">Roster &amp; Draft Order Quotas</h2>
-            <p class="card-sub" style="margin:0;">Sequential draft order follows rows 1–16. Edit quotas and click Save Quotas.</p>
+        <!-- Manage Employees -->
+        <div class="card">
+          <div class="card-title">
+            <span>Manage Employees (Add / Edit / Delete / Reorder)</span>
+            <button type="button" class="btn btn-sm btn-success" id="btnSaveAllQuotas">Save All Quotas</button>
           </div>
-          <button type="button" class="btn btn-primary" id="saveQuotasBtn">Save Quotas</button>
+
+          <div class="add-emp-panel">
+            <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Add New Employee</div>
+            <div class="info-box info-blue" style="margin-bottom:10px;font-weight:600;">
+              Slots #2–#15 are placeholder entries with 0 quotas. Edit names and quotas inline below, add/remove members, or reorder draft priority as needed.
+            </div>
+            <div class="field-row" style="margin-bottom:8px;">
+              <div class="field" style="min-width:160px;">
+                <label for="newEmpName">Employee Name</label>
+                <input type="text" id="newEmpName" placeholder="e.g. JORDAN" />
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;">
+                <div><div style="font-size:10px;font-weight:700;color:#475569;">Eve</div><input type="number" min="0" class="q-input" id="newQ_eve" value="0" /></div>
+                <div><div style="font-size:10px;font-weight:700;color:#475569;">Rob</div><input type="number" min="0" class="q-input" id="newQ_eveRobot" value="0" /></div>
+                <div><div style="font-size:10px;font-weight:700;color:#475569;">Ngt</div><input type="number" min="0" class="q-input" id="newQ_night" value="0" /></div>
+                <div><div style="font-size:10px;font-weight:700;color:#475569;">W24</div><input type="number" min="0" class="q-input" id="newQ_wknd24" value="0" /></div>
+                <div><div style="font-size:10px;font-weight:700;color:#475569;">WR8</div><input type="number" min="0" class="q-input" id="newQ_wkndRobot8" value="0" /></div>
+                <div><div style="font-size:10px;font-weight:700;color:#475569;">H8</div><input type="number" min="0" class="q-input" id="newQ_hol8" value="0" /></div>
+                <div><div style="font-size:10px;font-weight:700;color:#475569;">H24</div><input type="number" min="0" class="q-input" id="newQ_hol24" value="0" /></div>
+                <button type="button" class="btn btn-primary btn-sm" id="btnAddEmployee">+ Add Employee</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Order</th>
+                  <th>Name</th>
+                  <th>Eve</th>
+                  <th>Eve Rob</th>
+                  <th>Night</th>
+                  <th>Wknd 24</th>
+                  <th>Wknd R8</th>
+                  <th>Hol 8</th>
+                  <th>Hol 24</th>
+                  <th>Progress</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rosterBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Eve</th>
-                <th>Eve Rob</th>
-                <th>Night</th>
-                <th>Wknd 24h</th>
-                <th>Wknd Rob 8h</th>
-                <th>Hol 8h</th>
-                <th>Hol 24h</th>
-                <th>Total Hrs</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="rosterTableBody"></tbody>
-          </table>
+
+        <!-- Direct Admin Shift Assignment -->
+        <div class="card">
+          <div class="card-title">Direct Admin Shift Assignment</div>
+          <div class="field-row">
+            <div class="field">
+              <label for="adminAssignDate">Date</label>
+              <select id="adminAssignDate"></select>
+            </div>
+            <div class="field">
+              <label for="adminAssignSlot">Shift Slot</label>
+              <select id="adminAssignSlot"></select>
+            </div>
+            <div class="field">
+              <label for="adminAssignEmp">Assign To</label>
+              <select id="adminAssignEmp"></select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAdminDirectAssign">Assign / Clear</button>
+          </div>
         </div>
+
+        <!-- Rotate Schedule -->
+        <div class="card">
+          <div class="card-title">Rotate Schedule (+6 Weeks)</div>
+          <p style="margin:0 0 10px 0;font-size:12.5px;color:#475569;">
+            Advances both start and end dates by 42 days, clears all shift assignments, resets quotas to 0, and rotates the roster bottom-to-top (last person moves to #1, everyone else shifts down one spot).
+          </p>
+          <button type="button" class="btn btn-danger" id="btnRotateSchedule">Rotate Schedule (+6 Weeks)</button>
+        </div>
+
+        <!-- Admin Security -->
+        <div class="card">
+          <div class="card-title">Admin Security — Change Admin PIN</div>
+          <div class="field-row">
+            <div class="field">
+              <label for="newAdminPin">New PIN (min 4 chars)</label>
+              <input type="password" id="newAdminPin" placeholder="Enter new PIN" />
+            </div>
+            <div class="field">
+              <label for="confirmAdminPin">Confirm New PIN</label>
+              <input type="password" id="confirmAdminPin" placeholder="Confirm new PIN" />
+            </div>
+            <button type="button" class="btn btn-primary" id="btnChangePin">Update PIN</button>
+          </div>
+        </div>
+
       </div>
     </section>
   </main>
 
-  <!-- =====================================================================
-       BLOCKING "WHO ARE YOU?" ENTRY GATE MODAL
-       ===================================================================== -->
-  <div class="modal-backdrop" id="entryGateModal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <!-- Entry Gate Modal -->
+  <div id="gateModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <div class="modal-card">
-      <div class="modal-head">
+      <div class="modal-header">
         <div>
           <h2 class="modal-title" id="gateTitle">Who Are You?</h2>
-          <p class="card-sub" style="margin:4px 0 0;">Select your name from the roster or sign in as Admin.</p>
+          <div class="modal-sub">Select your name to view requirements and draft shifts.</div>
         </div>
       </div>
-
-      <div style="margin-bottom:12px;">
-        <label class="field-label" for="gateSelect">Roster Member / Admin</label>
-        <select class="select" id="gateSelect">
-          <option value="1">AMIRA(WKE)</option>
-          <option value="2">IRINA</option>
-          <option value="3">DAVID</option>
-          <option value="4">LANA</option>
-          <option value="5">JON</option>
-          <option value="6">ABDUL</option>
-          <option value="7">AYAH</option>
-          <option value="8">DEJA</option>
-          <option value="9">KYE</option>
-          <option value="10">EBAD</option>
-          <option value="11">EMILY</option>
-          <option value="12">AKBAR</option>
-          <option value="13">LAUREN</option>
-          <option value="14">SIMO</option>
-          <option value="15">ALLIE</option>
-          <option value="16">ASHLEY</option>
-          <option value="ADMIN">Admin (PIN required)</option>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="gateSelect">Team Member / Admin</label>
+        <select id="gateSelect">
+          <option value="AMIRA(WKE)">AMIRA(WKE)</option>
+          <option value="MEMBER_02 (Edit in Admin)">MEMBER_02 (Edit in Admin)</option>
+          <option value="MEMBER_03 (Edit in Admin)">MEMBER_03 (Edit in Admin)</option>
+          <option value="MEMBER_04 (Edit in Admin)">MEMBER_04 (Edit in Admin)</option>
+          <option value="MEMBER_05 (Edit in Admin)">MEMBER_05 (Edit in Admin)</option>
+          <option value="MEMBER_06 (Edit in Admin)">MEMBER_06 (Edit in Admin)</option>
+          <option value="MEMBER_07 (Edit in Admin)">MEMBER_07 (Edit in Admin)</option>
+          <option value="MEMBER_08 (Edit in Admin)">MEMBER_08 (Edit in Admin)</option>
+          <option value="MEMBER_09 (Edit in Admin)">MEMBER_09 (Edit in Admin)</option>
+          <option value="MEMBER_10 (Edit in Admin)">MEMBER_10 (Edit in Admin)</option>
+          <option value="MEMBER_11 (Edit in Admin)">MEMBER_11 (Edit in Admin)</option>
+          <option value="MEMBER_12 (Edit in Admin)">MEMBER_12 (Edit in Admin)</option>
+          <option value="MEMBER_13 (Edit in Admin)">MEMBER_13 (Edit in Admin)</option>
+          <option value="MEMBER_14 (Edit in Admin)">MEMBER_14 (Edit in Admin)</option>
+          <option value="MEMBER_15 (Edit in Admin)">MEMBER_15 (Edit in Admin)</option>
+          <option value="ASHLEY">ASHLEY</option>
+          <option value="__ADMIN__">Admin (PIN required)</option>
         </select>
       </div>
-
-      <div id="gatePinWrap" class="hidden" style="margin-bottom:12px;">
-        <label class="field-label" for="gatePinInput">Admin PIN</label>
-        <input type="password" class="input" id="gatePinInput" placeholder="Enter Admin PIN" autocomplete="off" />
+      <div class="field hidden" id="gatePinWrap" style="margin-bottom:10px;">
+        <label for="gatePinInput">Admin PIN</label>
+        <input type="password" id="gatePinInput" placeholder="Enter Admin PIN" />
       </div>
-
-      <div id="gateError" class="alert alert-error hidden"></div>
-
-      <div class="modal-foot">
-        <button type="button" class="btn btn-primary" id="gateContinueBtn" style="width:100%;">Continue to CallDraft</button>
+      <div id="gateError" class="info-box info-red hidden"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" style="width:100%;" id="btnGateEnter">Enter CallDraft</button>
       </div>
     </div>
   </div>
 
-  <!-- =====================================================================
-       SHIFT DETAIL / CLAIM / ADMIN EDIT MODAL
-       ===================================================================== -->
-  <div class="modal-backdrop hidden" id="shiftModal" role="dialog" aria-modal="true" aria-labelledby="shiftModalTitle" aria-hidden="true">
+  <!-- Shift Detail Modal -->
+  <div id="shiftModal" class="modal-overlay hidden" style="display:none;" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="shiftModalTitle">
     <div class="modal-card">
-      <div class="modal-head">
+      <div class="modal-header">
         <div>
-          <h2 class="modal-title" id="shiftModalTitle">Shift Details</h2>
-          <p class="card-sub" id="shiftModalSubtitle" style="margin:3px 0 0;"></p>
+          <h2 class="modal-title" id="shiftModalTitle">Shift</h2>
+          <div class="modal-sub" id="shiftModalSub"></div>
         </div>
-        <button type="button" class="modal-close-x" id="shiftModalCloseX" aria-label="Close modal">&times;</button>
+        <button type="button" class="modal-x" id="btnShiftModalX" aria-label="Close modal" onclick="window.closeShiftModal(); return false;">×</button>
       </div>
 
-      <div id="shiftModalStatus" class="alert alert-info"></div>
-      <div id="shiftModalMessage" class="alert alert-error hidden"></div>
+      <div id="shiftModalStatus" class="info-box info-blue"></div>
+      <div id="shiftModalAlert" class="info-box info-red hidden"></div>
 
-      <div id="shiftModalAdminControls" class="hidden" style="margin-bottom:12px;">
-        <label class="field-label" for="shiftModalAssignee">Assign Roster Member</label>
-        <select class="select" id="shiftModalAssignee" style="margin-bottom:10px;"></select>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer;">
-          <input type="checkbox" id="shiftModalOverride" />
-          Override time conflicts &amp; mutual exclusions
-        </label>
+      <!-- Member Actions -->
+      <div id="shiftMemberActions" class="hidden" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <button type="button" class="btn btn-primary" id="btnClaimShift">Claim Shift</button>
+        <button type="button" class="btn btn-danger hidden" id="btnDropShift">Drop Shift</button>
       </div>
 
-      <div class="modal-foot">
-        <button type="button" class="btn btn-primary hidden" id="shiftModalClaimBtn">Claim Shift</button>
-        <button type="button" class="btn btn-danger hidden" id="shiftModalDropBtn">Drop Shift</button>
-        <button type="button" class="btn btn-primary hidden" id="shiftModalSaveAdminBtn">Save Assignment</button>
-        <button type="button" class="btn" id="shiftModalCloseBtn">Close</button>
+      <!-- Admin Actions -->
+      <div id="shiftAdminActions" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">
+        <div class="field" style="margin-bottom:8px;">
+          <label for="shiftAdminSelect">Admin Assign / Override</label>
+          <select id="shiftAdminSelect"></select>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnShiftAdminAssign">Save Assignment</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnShiftAdminUnassign">Unassign</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnShiftAdminToggleHol">Toggle Holiday (8h+24h)</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnShiftModalClose" onclick="window.closeShiftModal(); return false;">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST CONTAINER -->
-  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <!-- Confirm Modal (Replaces native confirm()) -->
+  <div id="confirmModal" class="modal-overlay hidden" style="display:none;" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmModalTitle">Confirm Action</h2>
+        <button type="button" class="modal-x" id="btnConfirmX" aria-label="Close">×</button>
+      </div>
+      <div id="confirmModalMessage" style="font-size:13.5px;color:#334155;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnConfirmCancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script>
     (function () {
       'use strict';
 
-      /* =====================================================================
-         CONSTANTS & EXACT 16-PERSON ROSTER
-         ===================================================================== */
-      var STORAGE_KEY = 'calldraft_vhc_fa_state_v8';
-      var DEFAULT_START_DATE = '2026-12-20';
-      var DEFAULT_END_DATE = '2027-01-30';
-      var BLOCK_DAYS = 42;
+      var STORAGE_KEY = 'calldraft_vhc_fa_state_v11';
       var SKELETON_KEY = '0429';
-      var DEFAULT_ADMIN_PIN = '1234';
+      var memoryFallback = null;
 
-      var DEFAULT_ROSTER = [
-        { id: 1,  name: 'AMIRA(WKE)', eve: 4, eveRobot: 4, night: 3, wknd24: 0, wkndRobot8: 0, hol8: 1, hol24: 0 },
-        { id: 2,  name: 'IRINA',      eve: 0, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 1, hol24: 0 },
-        { id: 3,  name: 'DAVID',      eve: 0, eveRobot: 3, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 4,  name: 'LANA',       eve: 4, eveRobot: 0, night: 2, wknd24: 1, wkndRobot8: 0, hol8: 0, hol24: 0 },
-        { id: 5,  name: 'JON',        eve: 0, eveRobot: 3, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 6,  name: 'ABDUL',      eve: 0, eveRobot: 3, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 7,  name: 'AYAH',       eve: 4, eveRobot: 0, night: 2, wknd24: 1, wkndRobot8: 0, hol8: 0, hol24: 0 },
-        { id: 8,  name: 'DEJA',       eve: 1, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 9,  name: 'KYE',        eve: 1, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 10, name: 'EBAD',       eve: 0, eveRobot: 0, night: 1, wknd24: 1, wkndRobot8: 0, hol8: 1, hol24: 1 },
-        { id: 11, name: 'EMILY',      eve: 0, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 12, name: 'AKBAR',      eve: 0, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 13, name: 'LAUREN',     eve: 0, eveRobot: 0, night: 1, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 1 },
-        { id: 14, name: 'SIMO',       eve: 3, eveRobot: 1, night: 3, wknd24: 0, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 15, name: 'ALLIE',      eve: 1, eveRobot: 3, night: 2, wknd24: 0, wkndRobot8: 1, hol8: 0, hol24: 0 },
-        { id: 16, name: 'ASHLEY',     eve: 0, eveRobot: 0, night: 1, wknd24: 0, wkndRobot8: 1, hol8: 0, hol24: 1 }
-      ];
-
-      var DEFAULT_HOLIDAYS = {
-        '2026-12-25': 'Christmas',
-        '2027-01-01': "New Year's Day",
-        '2027-01-18': 'MLK Day'
-      };
+      var SHIFT_KEYS = ['eve', 'eveRobot', 'night', 'wknd24', 'wkndRobot8', 'hol8', 'hol24'];
 
       var SHIFT_META = {
-        eve:        { key: 'eve',        label: 'Eve',        hours: 6,  windowLabel: '5p–11p',    startMin: 17 * 60, endMin: 23 * 60, css: 'shift-eve',        quotaField: 'eve' },
-        eveRobot:   { key: 'eveRobot',   label: 'Eve Robot',  hours: 6,  windowLabel: '5p–11p',    startMin: 17 * 60, endMin: 23 * 60, css: 'shift-eveRobot',   quotaField: 'eveRobot' },
-        night:      { key: 'night',      label: 'Night',      hours: 8,  windowLabel: '11p–6:30a', startMin: 23 * 60, endMin: 30 * 60 + 30, css: 'shift-night', quotaField: 'night' },
-        wknd24:     { key: 'wknd24',     label: 'Wknd 24h',   hours: 24, windowLabel: '24 hr',     startMin: 0,       endMin: 24 * 60, css: 'shift-wknd24',     quotaField: 'wknd24' },
-        wkndRobot8: { key: 'wkndRobot8', label: 'Wknd Rob 8h',hours: 8,  windowLabel: '6:30a–3p',  startMin: 6.5 * 60,endMin: 15 * 60, css: 'shift-wkndRobot8', quotaField: 'wkndRobot8' },
-        hol8:       { key: 'hol8',       label: 'Hol 8h',     hours: 8,  windowLabel: '8 hr',      startMin: 0,       endMin: 24 * 60, css: 'shift-hol8',       quotaField: 'hol8' },
-        hol24:      { key: 'hol24',      label: 'Hol 24h',    hours: 24, windowLabel: '24 hr',     startMin: 0,       endMin: 24 * 60, css: 'shift-hol24',      quotaField: 'hol24' }
+        eve:        { key: 'eve',        label: 'Evening',        short: 'Eve',       time: '5p–11p',    hours: 6,  css: 'shift-eve' },
+        eveRobot:   { key: 'eveRobot',   label: 'Eve Robot',      short: 'Eve Robot', time: '5p–11p',    hours: 6,  css: 'shift-eveRobot' },
+        night:      { key: 'night',      label: 'Night',          short: 'Night',     time: '11p–6:30a', hours: 8,  css: 'shift-night' },
+        wknd24:     { key: 'wknd24',     label: 'Wknd 24h',       short: 'Wknd 24h',  time: '24 hr',     hours: 24, css: 'shift-wknd24' },
+        wkndRobot8: { key: 'wkndRobot8', label: 'Wknd Robot 8h',  short: 'Wknd Rob 8h', time: '6:30a–3p', hours: 8,  css: 'shift-wkndRobot8' },
+        hol8:       { key: 'hol8',       label: 'Holiday 8h',     short: 'Hol 8h',    time: '8 hr',      hours: 8,  css: 'shift-hol8' },
+        hol24:      { key: 'hol24',      label: 'Holiday 24h',    short: 'Hol 24h',   time: '24 hr',     hours: 24, css: 'shift-hol24' }
       };
 
-      /* =====================================================================
-         SAFE STORAGE FALLBACK
-         ===================================================================== */
-      var memoryStorage = {};
-      function readStorage(key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (err) {
-          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
-        }
-      }
-      function writeStorage(key, value) {
-        try {
-          window.localStorage.setItem(key, value);
-        } catch (err) {
-          memoryStorage[key] = value;
-        }
-      }
+      var DEFAULT_ROSTER = [
+        { name: 'AMIRA(WKE)', quotas: { eve: 1, eveRobot: 1, night: 1, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_02 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_03 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_04 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_05 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_06 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_07 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_08 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_09 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_10 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_11 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_12 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_13 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_14 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'MEMBER_15 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'ASHLEY', quotas: { eve: 2, eveRobot: 2, night: 1, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } }
+      ];
 
-      /* =====================================================================
-         STATE
-         ===================================================================== */
       function createDefaultState() {
         return {
-          startDate: DEFAULT_START_DATE,
-          endDate: DEFAULT_END_DATE,
-          adminPin: DEFAULT_ADMIN_PIN,
+          startDate: '2026-12-20',
+          endDate: '2027-01-30',
+          adminPin: '1234',
+          holidays: ['2026-12-25', '2027-01-01', '2027-01-18'],
           roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
-          holidays: Object.assign({}, DEFAULT_HOLIDAYS),
           assignments: {}
         };
       }
 
       function loadState() {
         try {
-          var raw = readStorage(STORAGE_KEY);
-          if (!raw) return createDefaultState();
-          var parsed = JSON.parse(raw);
-          var def = createDefaultState();
-          var startDate = parsed.startDate || def.startDate;
-          var endDate = parsed.endDate || addDaysISO(startDate, BLOCK_DAYS - 1);
-          return {
-            startDate: startDate,
-            endDate: endDate,
-            adminPin: parsed.adminPin || def.adminPin,
-            roster: Array.isArray(parsed.roster) && parsed.roster.length ? parsed.roster : def.roster,
-            holidays: parsed.holidays && typeof parsed.holidays === 'object' ? parsed.holidays : def.holidays,
-            assignments: parsed.assignments && typeof parsed.assignments === 'object' ? parsed.assignments : {}
-          };
-        } catch (err) {
-          return createDefaultState();
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.roster) && parsed.startDate && parsed.endDate) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          if (memoryFallback) return memoryFallback;
         }
+        return createDefaultState();
       }
 
       function saveState() {
-        writeStorage(STORAGE_KEY, JSON.stringify(state));
+        memoryFallback = state;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // safe in-memory fallback already updated
+        }
       }
 
       var state = loadState();
-      var activeUserId = null;
-      var isAdminSession = false;
-      var activeTab = 'calendar';
-      var calendarView = 'grid';
+      var currentUser = null; // string name or '__ADMIN__'
+      var currentTab = 'calendar';
+      var currentView = 'month'; // 'month' | 'daily' | 'list'
       var selectedDailyDate = state.startDate;
-      var myPicksExpanded = false;
-      var modalTarget = null;
+      var activeModalShift = null; // { iso, slotKey }
+      var confirmCallback = null;
+      var picksDrawerOpen = false;
+      var toastTimer = null;
 
-      /* =====================================================================
-         DATE & SLOT HELPERS
-         ===================================================================== */
+      /* Date Helpers */
       function parseISO(iso) {
-        var parts = iso.split('-');
-        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+        var p = iso.split('-');
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
       }
-
-      function toISO(dateObj) {
-        var y = dateObj.getFullYear();
-        var m = String(dateObj.getMonth() + 1).padStart(2, '0');
-        var d = String(dateObj.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
+      function toISO(d) {
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
       }
-
       function addDaysISO(iso, days) {
-        var dt = parseISO(iso);
-        dt.setDate(dt.getDate() + days);
-        return toISO(dt);
+        var d = parseISO(iso);
+        d.setDate(d.getDate() + days);
+        return toISO(d);
       }
-
-      function getBlockDates(startIso, endIso) {
+      function getDateList(startIso, endIso) {
         var list = [];
-        var start = startIso || state.startDate;
-        var end = endIso || state.endDate || addDaysISO(start, BLOCK_DAYS - 1);
-        var current = parseISO(start);
-        var last = parseISO(end);
-        var safety = 0;
-        while (current <= last && safety < 366) {
-          list.push(toISO(current));
-          current.setDate(current.getDate() + 1);
-          safety += 1;
+        var cur = parseISO(startIso);
+        var end = parseISO(endIso);
+        var guard = 0;
+        while (cur <= end && guard < 366) {
+          list.push(toISO(cur));
+          cur.setDate(cur.getDate() + 1);
+          guard++;
         }
         return list;
       }
-
-      function fmtShort(iso) {
-        var dt = parseISO(iso);
-        return (dt.getMonth() + 1) + '/' + dt.getDate();
-      }
-
-      function fmtFull(iso) {
-        var dt = parseISO(iso);
+      function formatDateShort(iso) {
+        var d = parseISO(iso);
         var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return days[dt.getDay()] + ', ' + months[dt.getMonth()] + ' ' + dt.getDate() + ', ' + dt.getFullYear();
+        return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
       }
-
-      function isWeekendISO(iso) {
+      function isHoliday(iso) {
+        return state.holidays.indexOf(iso) !== -1;
+      }
+      function isWeekend(iso) {
         var dow = parseISO(iso).getDay();
         return dow === 0 || dow === 6;
       }
-
-      function isHolidayISO(iso) {
-        return Boolean(state.holidays && state.holidays[iso]);
-      }
-
       function getSlotsForDate(iso) {
-        if (isHolidayISO(iso)) {
-          return [SHIFT_META.hol8, SHIFT_META.hol24];
-        }
-        if (isWeekendISO(iso)) {
-          return [SHIFT_META.wknd24, SHIFT_META.wkndRobot8];
-        }
-        return [SHIFT_META.eve, SHIFT_META.eveRobot, SHIFT_META.night];
+        if (isHoliday(iso)) return ['hol8', 'hol24'];
+        if (isWeekend(iso)) return ['wknd24', 'wkndRobot8'];
+        return ['eve', 'eveRobot', 'night'];
+      }
+      function slotId(iso, slotKey) {
+        return iso + '|' + slotKey;
       }
 
-      function findPerson(id) {
-        var num = Number(id);
+      /* Quota & Draft Helpers */
+      function getMemberObj(name) {
         for (var i = 0; i < state.roster.length; i++) {
-          if (Number(state.roster[i].id) === num) return state.roster[i];
+          if (state.roster[i].name === name) return state.roster[i];
         }
         return null;
       }
-
-      function getMemberRequiredTotal(person) {
-        return (Number(person.eve) || 0) +
-               (Number(person.eveRobot) || 0) +
-               (Number(person.night) || 0) +
-               (Number(person.wknd24) || 0) +
-               (Number(person.wkndRobot8) || 0) +
-               (Number(person.hol8) || 0) +
-               (Number(person.hol24) || 0);
-      }
-
-      function getMemberHoursTotal(person) {
-        return (Number(person.eve) || 0) * 6 +
-               (Number(person.eveRobot) || 0) * 6 +
-               (Number(person.night) || 0) * 8 +
-               (Number(person.wknd24) || 0) * 24 +
-               (Number(person.wkndRobot8) || 0) * 8 +
-               (Number(person.hol8) || 0) * 8 +
-               (Number(person.hol24) || 0) * 24;
-      }
-
-      function countMemberShifts(personId) {
-        var pid = Number(personId);
-        var counts = { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0, total: 0 };
-        var dates = getBlockDates(state.startDate);
-        for (var i = 0; i < dates.length; i++) {
-          var iso = dates[i];
-          var slots = getSlotsForDate(iso);
-          for (var j = 0; j < slots.length; j++) {
-            var s = slots[j];
-            if (Number(state.assignments[iso + '|' + s.key]) === pid) {
-              counts[s.key] += 1;
-              counts.total += 1;
-            }
+      function getMemberCounts(name) {
+        var counts = { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 };
+        Object.keys(state.assignments).forEach(function (k) {
+          if (state.assignments[k] === name) {
+            var slotKey = k.split('|')[1];
+            if (counts[slotKey] !== undefined) counts[slotKey]++;
           }
-        }
+        });
         return counts;
       }
-
-      function isMemberQuotaComplete(person) {
-        var c = countMemberShifts(person.id);
-        return c.eve >= (Number(person.eve) || 0) &&
-               c.eveRobot >= (Number(person.eveRobot) || 0) &&
-               c.night >= (Number(person.night) || 0) &&
-               c.wknd24 >= (Number(person.wknd24) || 0) &&
-               c.wkndRobot8 >= (Number(person.wkndRobot8) || 0) &&
-               c.hol8 >= (Number(person.hol8) || 0) &&
-               c.hol24 >= (Number(person.hol24) || 0);
+      function getMemberQuotaTotals(member) {
+        var req = 0;
+        var filled = 0;
+        var counts = getMemberCounts(member.name);
+        SHIFT_KEYS.forEach(function (k) {
+          var q = Number((member.quotas && member.quotas[k]) || 0);
+          req += q;
+          filled += Math.min(counts[k] || 0, q);
+        });
+        return { req: req, filled: filled, counts: counts };
       }
-
-      function getActiveDrafterInfo() {
+      function isMemberComplete(member) {
+        var counts = getMemberCounts(member.name);
+        for (var i = 0; i < SHIFT_KEYS.length; i++) {
+          var k = SHIFT_KEYS[i];
+          var q = Number((member.quotas && member.quotas[k]) || 0);
+          if ((counts[k] || 0) < q) return false;
+        }
+        return true;
+      }
+      function getActiveDrafter() {
         for (var i = 0; i < state.roster.length; i++) {
-          var p = state.roster[i];
-          if (!isMemberQuotaComplete(p)) {
-            return { index: i, person: p, done: false };
+          if (!isMemberComplete(state.roster[i])) {
+            return { index: i, member: state.roster[i] };
           }
         }
-        return { index: state.roster.length, person: null, done: true };
+        return null;
       }
-
-      /* =====================================================================
-         CONFLICT & MUTUAL EXCLUSION VALIDATION
-         ===================================================================== */
-      function checkShiftConflict(personId, iso, slotKey, ignoreFullKey) {
-        var pid = Number(personId);
-        var dates = getBlockDates(state.startDate);
-
-        for (var i = 0; i < dates.length; i++) {
-          var d = dates[i];
-          var slots = getSlotsForDate(d);
-          for (var j = 0; j < slots.length; j++) {
-            var s = slots[j];
-            var k = d + '|' + s.key;
-            if (ignoreFullKey && k === ignoreFullKey) continue;
-            if (Number(state.assignments[k]) !== pid) continue;
-
-            // Same-day rules
-            if (d === iso) {
-              if ((slotKey === 'eve' && s.key === 'eveRobot') || (slotKey === 'eveRobot' && s.key === 'eve')) {
-                return 'Conflict: Evening (5p–11p) and Robot Evening (5p–11p) overlap on ' + fmtShort(d) + '.';
-              }
-              if ((slotKey === 'wknd24' && s.key === 'wkndRobot8') || (slotKey === 'wkndRobot8' && s.key === 'wknd24')) {
-                return 'Conflict: Cannot hold both 24h and 8h Weekend shifts on ' + fmtShort(d) + '.';
-              }
-              if ((slotKey === 'hol24' && s.key === 'hol8') || (slotKey === 'hol8' && s.key === 'hol24')) {
-                return 'Conflict: Cannot hold both 24h and 8h Holiday shifts on ' + fmtShort(d) + '.';
-              }
-              if (slotKey === s.key) {
-                return 'Conflict: Already assigned ' + s.label + ' on ' + fmtShort(d) + '.';
-              }
+      function hasTimeConflict(name, iso, slotKey) {
+        // Mutual exclusions on the same day
+        var sameDayExclude = {
+          eve: ['eveRobot'],
+          eveRobot: ['eve'],
+          wknd24: ['wkndRobot8'],
+          wkndRobot8: ['wknd24'],
+          hol8: ['hol24'],
+          hol24: ['hol8']
+        };
+        if (sameDayExclude[slotKey]) {
+          for (var i = 0; i < sameDayExclude[slotKey].length; i++) {
+            var ex = sameDayExclude[slotKey][i];
+            if (state.assignments[slotId(iso, ex)] === name) {
+              return 'Time conflict: already assigned to ' + SHIFT_META[ex].label + ' on ' + iso + '.';
             }
-
-            // Cross-day Night (11p–6:30a) vs next day's Robot 8h (6:30a–3p)
-            if (d === addDaysISO(iso, -1) && s.key === 'night' && slotKey === 'wkndRobot8') {
-              return 'Conflict: Previous night shift (11p–6:30a) overlaps morning Robot 8h on ' + fmtShort(iso) + '.';
-            }
-            if (iso === addDaysISO(d, -1) && slotKey === 'night' && s.key === 'wkndRobot8') {
-              return 'Conflict: Night shift (11p–6:30a) overlaps next-day Robot 8h on ' + fmtShort(d) + '.';
-            }
+          }
+        }
+        // Night overlap rules
+        var prevDay = addDaysISO(iso, -1);
+        var nextDay = addDaysISO(iso, 1);
+        if (slotKey === 'night') {
+          if (state.assignments[slotId(prevDay, 'night')] === name) {
+            return 'Time conflict: cannot work consecutive Night shifts (' + prevDay + ').';
+          }
+          if (state.assignments[slotId(nextDay, 'night')] === name) {
+            return 'Time conflict: cannot work consecutive Night shifts (' + nextDay + ').';
+          }
+          if (state.assignments[slotId(iso, 'wknd24')] === name || state.assignments[slotId(iso, 'hol24')] === name) {
+            return 'Time conflict: already working a 24h shift on ' + iso + '.';
+          }
+          if (state.assignments[slotId(nextDay, 'wkndRobot8')] === name || state.assignments[slotId(nextDay, 'hol8')] === name) {
+            return 'Time conflict: Night shift overlaps with morning 8h shift on ' + nextDay + '.';
+          }
+        }
+        if (slotKey === 'wkndRobot8' || slotKey === 'hol8') {
+          if (state.assignments[slotId(prevDay, 'night')] === name) {
+            return 'Time conflict: overlaps with Night shift starting ' + prevDay + '.';
+          }
+        }
+        if (slotKey === 'wknd24' || slotKey === 'hol24') {
+          if (state.assignments[slotId(iso, 'night')] === name) {
+            return 'Time conflict: overlaps with Night shift on ' + iso + '.';
           }
         }
         return null;
       }
 
-      /* =====================================================================
-         TOASTS & ADMIN PIN CHECK (WITH SILENT SKELETON KEY)
-         ===================================================================== */
-      function showToast(msg) {
-        var wrap = document.getElementById('toastWrap');
-        if (!wrap) return;
-        var el = document.createElement('div');
-        el.className = 'toast-item';
+      /* Toast */
+      function showToast(msg, type) {
+        var el = document.getElementById('toast');
         el.textContent = msg;
-        wrap.appendChild(el);
-        setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
         }, 2800);
       }
 
-      function isValidAdminPin(pin) {
-        var trimmed = String(pin || '').trim();
-        return trimmed === SKELETON_KEY || trimmed === String(state.adminPin || DEFAULT_ADMIN_PIN);
+      /* Legend */
+      function renderLegend() {
+        var row = document.getElementById('legendRow');
+        row.innerHTML = '';
+        SHIFT_KEYS.forEach(function (k) {
+          var m = SHIFT_META[k];
+          var pill = document.createElement('span');
+          pill.className = 'legend-pill ' + m.css;
+          pill.textContent = m.label + ' (' + m.hours + 'h)';
+          row.appendChild(pill);
+        });
       }
 
-      /* =====================================================================
-         ENTRY GATE CONTROLS
-         ===================================================================== */
-      function populateGateSelect() {
+      /* Entry Gate */
+      function syncGateSelect() {
         var sel = document.getElementById('gateSelect');
-        if (!sel) return;
         var prev = sel.value;
         sel.innerHTML = '';
-        state.roster.forEach(function (p) {
+        state.roster.forEach(function (m) {
           var opt = document.createElement('option');
-          opt.value = String(p.id);
-          opt.textContent = p.name;
+          opt.value = m.name;
+          opt.textContent = m.name;
           sel.appendChild(opt);
         });
-        var adminOpt = document.createElement('option');
-        adminOpt.value = 'ADMIN';
-        adminOpt.textContent = 'Admin (PIN required)';
-        sel.appendChild(adminOpt);
-        if (prev) sel.value = prev;
+        var adm = document.createElement('option');
+        adm.value = '__ADMIN__';
+        adm.textContent = 'Admin (PIN required)';
+        sel.appendChild(adm);
+        if (prev && Array.prototype.some.call(sel.options, function (o) { return o.value === prev; })) {
+          sel.value = prev;
+        }
+      }
+      function openGateModal() {
+        syncGateSelect();
+        document.getElementById('gateError').classList.add('hidden');
+        document.getElementById('gatePinInput').value = '';
+        var isAdm = document.getElementById('gateSelect').value === '__ADMIN__';
+        document.getElementById('gatePinWrap').classList.toggle('hidden', !isAdm);
+        var m = document.getElementById('gateModal');
+        m.classList.remove('hidden');
+        m.style.display = 'flex';
+        m.setAttribute('aria-hidden', 'false');
+      }
+      function closeGateModal() {
+        var m = document.getElementById('gateModal');
+        m.classList.add('hidden');
+        m.style.display = 'none';
+        m.setAttribute('aria-hidden', 'true');
       }
 
-      function openEntryGate() {
-        populateGateSelect();
-        var sel = document.getElementById('gateSelect');
-        var pinWrap = document.getElementById('gatePinWrap');
-        var pinInput = document.getElementById('gatePinInput');
-        var err = document.getElementById('gateError');
-        if (pinInput) pinInput.value = '';
-        if (err) { err.textContent = ''; err.classList.add('hidden'); }
-        if (pinWrap) pinWrap.classList.toggle('hidden', sel && sel.value !== 'ADMIN');
-        document.getElementById('entryGateModal').classList.remove('hidden');
+      /* Confirm Modal */
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        confirmCallback = onOk;
+        var m = document.getElementById('confirmModal');
+        m.classList.remove('hidden');
+        m.style.display = 'flex';
+        m.setAttribute('aria-hidden', 'false');
+      }
+      function closeConfirm() {
+        var m = document.getElementById('confirmModal');
+        m.classList.add('hidden');
+        m.style.display = 'none';
+        m.setAttribute('aria-hidden', 'true');
+        confirmCallback = null;
       }
 
-      function closeEntryGate() {
-        document.getElementById('entryGateModal').classList.add('hidden');
-      }
-
-      /* =====================================================================
-         SHIFT MODAL CONTROLS (RELIABLE X, CLOSE, BACKDROP, ESCAPE)
-         ===================================================================== */
-      function closeShiftModal() {
-        var modal = document.getElementById('shiftModal');
-        if (!modal) return;
-        modal.classList.add('hidden');
-        modal.setAttribute('aria-hidden', 'true');
-        modal.style.display = 'none';
-        modalTarget = null;
-      }
-
-      window.closeShiftModal = closeShiftModal;
+      /* Shift Detail Modal */
+      window.closeShiftModal = function () {
+        var m = document.getElementById('shiftModal');
+        if (!m) return;
+        m.classList.add('hidden');
+        m.classList.remove('open', 'show', 'active');
+        m.style.display = 'none';
+        m.setAttribute('aria-hidden', 'true');
+        activeModalShift = null;
+      };
 
       function openShiftModal(iso, slotKey) {
-        var slot = SHIFT_META[slotKey];
-        if (!slot) return;
-        var fullKey = iso + '|' + slotKey;
-        var assigneeId = state.assignments[fullKey] || null;
-        var assignee = assigneeId ? findPerson(assigneeId) : null;
+        activeModalShift = { iso: iso, slotKey: slotKey };
+        var meta = SHIFT_META[slotKey];
+        var id = slotId(iso, slotKey);
+        var assignee = state.assignments[id] || null;
 
-        modalTarget = { iso: iso, slotKey: slotKey, fullKey: fullKey };
-
-        document.getElementById('shiftModalTitle').textContent = slot.label + ' (' + slot.windowLabel + ')';
-        document.getElementById('shiftModalSubtitle').textContent = fmtFull(iso) + (state.holidays[iso] ? ' • ' + state.holidays[iso] : '');
+        document.getElementById('shiftModalTitle').textContent = meta.label + ' (' + meta.time + ')';
+        document.getElementById('shiftModalSub').textContent = formatDateShort(iso) + (isHoliday(iso) ? ' • Holiday' : '');
 
         var statusEl = document.getElementById('shiftModalStatus');
-        statusEl.textContent = assignee ? ('Assigned to: ' + assignee.name) : 'Currently Open (Unassigned)';
-        statusEl.className = 'alert ' + (assignee ? 'alert-success' : 'alert-info');
+        var alertEl = document.getElementById('shiftModalAlert');
+        var memActions = document.getElementById('shiftMemberActions');
+        var admActions = document.getElementById('shiftAdminActions');
+        var btnClaim = document.getElementById('btnClaimShift');
+        var btnDrop = document.getElementById('btnDropShift');
 
-        var msgEl = document.getElementById('shiftModalMessage');
-        msgEl.textContent = '';
-        msgEl.classList.add('hidden');
+        alertEl.classList.add('hidden');
+        memActions.classList.add('hidden');
+        admActions.classList.add('hidden');
+        btnClaim.classList.remove('hidden');
+        btnDrop.classList.add('hidden');
 
-        var claimBtn = document.getElementById('shiftModalClaimBtn');
-        var dropBtn = document.getElementById('shiftModalDropBtn');
-        var saveAdminBtn = document.getElementById('shiftModalSaveAdminBtn');
-        var adminControls = document.getElementById('shiftModalAdminControls');
+        if (assignee) {
+          statusEl.className = 'info-box info-green';
+          statusEl.textContent = 'Assigned to: ' + assignee;
+        } else {
+          statusEl.className = 'info-box info-blue';
+          statusEl.textContent = 'Currently Open (Unassigned)';
+        }
 
-        claimBtn.classList.add('hidden');
-        dropBtn.classList.add('hidden');
-        saveAdminBtn.classList.add('hidden');
-        adminControls.classList.add('hidden');
-
-        if (isAdminSession) {
-          adminControls.classList.remove('hidden');
-          saveAdminBtn.classList.remove('hidden');
-          var sel = document.getElementById('shiftModalAssignee');
-          sel.innerHTML = '<option value="">— Unassigned (Clear) —</option>';
-          state.roster.forEach(function (p) {
+        if (currentUser === '__ADMIN__') {
+          admActions.classList.remove('hidden');
+          var sel = document.getElementById('shiftAdminSelect');
+          sel.innerHTML = '<option value="">— Open (Unassigned) —</option>';
+          state.roster.forEach(function (r) {
             var opt = document.createElement('option');
-            opt.value = String(p.id);
-            opt.textContent = p.name;
-            if (assigneeId && Number(assigneeId) === Number(p.id)) opt.selected = true;
+            opt.value = r.name;
+            opt.textContent = r.name;
             sel.appendChild(opt);
           });
-          document.getElementById('shiftModalOverride').checked = false;
-        } else if (activeUserId) {
-          var me = findPerson(activeUserId);
-          if (!assigneeId) {
-            var drafter = getActiveDrafterInfo();
-            if (!drafter.done && drafter.person && Number(drafter.person.id) !== Number(me.id)) {
-              msgEl.textContent = 'Draft locked: waiting for #' + (drafter.index + 1) + ' ' + drafter.person.name + ' to fill 100% of their required quotas first.';
-              msgEl.classList.remove('hidden');
+          sel.value = assignee || '';
+        } else if (currentUser) {
+          var member = getMemberObj(currentUser);
+          var active = getActiveDrafter();
+          var counts = getMemberCounts(currentUser);
+          var quota = member ? Number((member.quotas && member.quotas[slotKey]) || 0) : 0;
+
+          if (assignee === currentUser) {
+            memActions.classList.remove('hidden');
+            btnClaim.classList.add('hidden');
+            btnDrop.classList.remove('hidden');
+          } else if (assignee) {
+            alertEl.textContent = 'This shift is already claimed by ' + assignee + '.';
+            alertEl.classList.remove('hidden');
+          } else if (active && active.member.name !== currentUser) {
+            alertEl.textContent = 'Draft locked: waiting for #' + (active.index + 1) + ' ' + active.member.name + ' to fill 100% of their required quotas first.';
+            alertEl.classList.remove('hidden');
+          } else if ((counts[slotKey] || 0) >= quota) {
+            alertEl.textContent = quota === 0
+              ? 'You have 0 required ' + meta.label + ' shifts.'
+              : 'You have already filled your ' + meta.label + ' quota (' + counts[slotKey] + '/' + quota + ').';
+            alertEl.classList.remove('hidden');
+          } else {
+            var conflict = hasTimeConflict(currentUser, iso, slotKey);
+            if (conflict) {
+              alertEl.textContent = conflict;
+              alertEl.classList.remove('hidden');
             } else {
-              var quotaReq = Number(me[slot.quotaField]) || 0;
-              var counts = countMemberShifts(me.id);
-              if (quotaReq <= 0) {
-                msgEl.textContent = 'Your quota for ' + slot.label + ' is 0.';
-                msgEl.classList.remove('hidden');
-              } else if (counts[slot.key] >= quotaReq) {
-                msgEl.textContent = 'You have already filled your ' + slot.label + ' quota (' + counts[slot.key] + '/' + quotaReq + ').';
-                msgEl.classList.remove('hidden');
-              } else {
-                var conflict = checkShiftConflict(me.id, iso, slotKey, null);
-                if (conflict) {
-                  msgEl.textContent = conflict;
-                  msgEl.classList.remove('hidden');
-                } else {
-                  claimBtn.classList.remove('hidden');
-                }
-              }
+              memActions.classList.remove('hidden');
             }
-          } else if (Number(assigneeId) === Number(me.id)) {
-            dropBtn.classList.remove('hidden');
           }
         }
 
         var modal = document.getElementById('shiftModal');
+        modal.classList.remove('hidden');
         modal.style.display = 'flex';
         modal.setAttribute('aria-hidden', 'false');
-        modal.classList.remove('hidden');
       }
 
-      /* =====================================================================
-         RENDERERS
-         ===================================================================== */
-      function renderHeaderAndBanner() {
-        var dates = getBlockDates(state.startDate, state.endDate);
-        document.getElementById('blockRangeLabel').textContent =
-          'VHC FA On-Call Shift Draft • ' + state.startDate + ' to ' + state.endDate + ' (' + dates.length + ' days)';
-
-        var chip = document.getElementById('currentUserChip');
-        var adminBtn = document.getElementById('adminTabBtn');
-        if (isAdminSession) {
-          chip.textContent = 'Admin (Unlocked)';
-          adminBtn.classList.remove('hidden');
-        } else if (activeUserId) {
-          var me = findPerson(activeUserId);
-          chip.textContent = me ? me.name : 'Member';
-          adminBtn.classList.add('hidden');
+      /* Render Functions */
+      function updateHeader() {
+        var dates = getDateList(state.startDate, state.endDate);
+        document.getElementById('headerBlockSub').textContent = 'Block: ' + state.startDate + ' to ' + state.endDate + ' (' + dates.length + ' days)';
+        var badge = document.getElementById('currentUserBadge');
+        var adminTab = document.getElementById('tabBtnAdmin');
+        if (currentUser === '__ADMIN__') {
+          badge.textContent = 'Admin';
+          badge.classList.add('is-admin');
+          adminTab.classList.remove('hidden');
+        } else if (currentUser) {
+          badge.textContent = currentUser;
+          badge.classList.remove('is-admin');
+          adminTab.classList.add('hidden');
+          if (currentTab === 'admin') switchTab('calendar');
         } else {
-          chip.textContent = 'Guest';
-          adminBtn.classList.add('hidden');
+          badge.textContent = 'Not signed in';
+          badge.classList.remove('is-admin');
+          adminTab.classList.add('hidden');
         }
-
-        var banner = document.getElementById('activeDrafterBanner');
-        var drafter = getActiveDrafterInfo();
-        if (drafter.done) {
-          banner.className = 'alert alert-success';
-          banner.textContent = 'All 16 roster members have fulfilled 100% of their required quotas for this 6-week block.';
-        } else {
-          banner.className = 'alert alert-info';
-          banner.textContent = 'Active Draft Turn: #' + (drafter.index + 1) + ' ' + drafter.person.name +
-            ' must fill 100% of their required quotas before the next person can claim.';
-        }
-
-        document.getElementById('draftOrderHint').textContent =
-          drafter.done ? 'Draft Complete' : ('Waiting on: ' + drafter.person.name);
       }
 
-      function getMemberClaimedShifts(personId) {
-        var pid = Number(personId);
-        var list = [];
-        var dates = getBlockDates(state.startDate);
-        for (var i = 0; i < dates.length; i++) {
-          var iso = dates[i];
-          var slots = getSlotsForDate(iso);
-          for (var j = 0; j < slots.length; j++) {
-            var s = slots[j];
-            var fullKey = iso + '|' + s.key;
-            if (Number(state.assignments[fullKey]) === pid) {
-              list.push({ iso: iso, slot: s, fullKey: fullKey });
-            }
-          }
+      function renderDrafterBanner() {
+        var banner = document.getElementById('drafterBanner');
+        var text = document.getElementById('drafterBannerText');
+        var sub = document.getElementById('drafterBannerSub');
+        var active = getActiveDrafter();
+        banner.className = 'drafter-banner';
+
+        if (!active) {
+          banner.classList.add('done');
+          text.textContent = 'All roster quotas are 100% filled!';
+          sub.textContent = 'Everyone has completed their required shifts for this block.';
+          return;
         }
-        return list;
+        var totals = getMemberQuotaTotals(active.member);
+        if (currentUser === active.member.name) {
+          banner.classList.add('your-turn');
+          text.textContent = "It's your turn to draft! (#" + (active.index + 1) + ' ' + active.member.name + ')';
+          sub.textContent = 'Completed ' + totals.filled + ' / ' + totals.req + ' required shifts. Tap any open highlighted shift to claim it.';
+        } else {
+          text.textContent = 'Current Active Drafter: #' + (active.index + 1) + ' ' + active.member.name;
+          sub.textContent = 'Progress: ' + totals.filled + ' / ' + totals.req + ' required shifts filled. Sequential draft rule is enforced.';
+        }
       }
 
       function renderMyRequirementsStrip() {
-        var strip = document.getElementById('myRequirementsStrip');
-        if (!strip) return;
-        if (isAdminSession || !activeUserId) {
+        var strip = document.getElementById('myReqStrip');
+        if (!currentUser || currentUser === '__ADMIN__') {
           strip.classList.add('hidden');
           return;
         }
-        var me = findPerson(activeUserId);
-        if (!me) {
+        var member = getMemberObj(currentUser);
+        if (!member) {
           strip.classList.add('hidden');
           return;
         }
-
         strip.classList.remove('hidden');
-        var counts = countMemberShifts(me.id);
-        var reqTotal = getMemberRequiredTotal(me);
-        document.getElementById('myReqSummary').textContent = '• ' + counts.total + ' / ' + reqTotal + ' Filled';
+        var totals = getMemberQuotaTotals(member);
+        document.getElementById('myReqOwnerLabel').textContent = member.name + ' Requirements';
+        document.getElementById('myReqSummaryText').textContent = totals.filled + ' / ' + totals.req + ' met';
 
-        var cats = [
-          { key: 'eve',        label: 'Eve',         req: Number(me.eve) || 0,        have: counts.eve },
-          { key: 'eveRobot',   label: 'Eve Robot',   req: Number(me.eveRobot) || 0,   have: counts.eveRobot },
-          { key: 'night',      label: 'Nights',      req: Number(me.night) || 0,      have: counts.night },
-          { key: 'wknd24',     label: 'Wknd 24h',    req: Number(me.wknd24) || 0,     have: counts.wknd24 },
-          { key: 'wkndRobot8', label: 'Wknd Rob 8h', req: Number(me.wkndRobot8) || 0, have: counts.wkndRobot8 },
-          { key: 'hol8',       label: 'Hol 8h',      req: Number(me.hol8) || 0,       have: counts.hol8 },
-          { key: 'hol24',      label: 'Hol 24h',     req: Number(me.hol24) || 0,      have: counts.hol24 }
-        ];
-
-        var pillsWrap = document.getElementById('myReqPills');
-        pillsWrap.innerHTML = '';
-        var shown = 0;
-        cats.forEach(function (cat) {
-          if (cat.req <= 0) return;
-          shown += 1;
-          var met = cat.have >= cat.req;
-          var pill = document.createElement('span');
-          pill.className = 'req-pill' + (met ? ' met' : '');
-          pill.textContent = (met ? '✓ ' : '') + cat.label + ': ' + cat.have + '/' + cat.req;
-          pillsWrap.appendChild(pill);
+        var pills = document.getElementById('myReqPills');
+        pills.innerHTML = '';
+        SHIFT_KEYS.forEach(function (k) {
+          var q = Number((member.quotas && member.quotas[k]) || 0);
+          if (q <= 0) return;
+          var c = totals.counts[k] || 0;
+          var met = c >= q;
+          var p = document.createElement('span');
+          p.className = 'req-pill' + (met ? ' met' : '');
+          p.textContent = SHIFT_META[k].short + ': ' + c + '/' + q + (met ? ' ✓' : '');
+          pills.appendChild(p);
         });
-        if (shown === 0) {
-          var none = document.createElement('span');
-          none.className = 'req-pill met';
-          none.textContent = '✓ No required shifts assigned';
-          pillsWrap.appendChild(none);
-        }
 
-        var claimed = getMemberClaimedShifts(me.id);
-        var toggleBtn = document.getElementById('toggleMyPicksBtn');
-        toggleBtn.textContent = (myPicksExpanded ? 'Hide Picks (' : 'My Picks (') + claimed.length + ')';
+        var myPicks = [];
+        Object.keys(state.assignments).sort().forEach(function (id) {
+          if (state.assignments[id] === currentUser) {
+            var parts = id.split('|');
+            myPicks.push({ iso: parts[0], slotKey: parts[1] });
+          }
+        });
+
+        var btnDrawer = document.getElementById('btnTogglePicksDrawer');
+        btnDrawer.textContent = 'My Picks (' + myPicks.length + ')' + (picksDrawerOpen ? ' ▲' : ' ▼');
 
         var drawer = document.getElementById('myPicksDrawer');
-        drawer.classList.toggle('hidden', !myPicksExpanded);
+        drawer.classList.toggle('hidden', !picksDrawerOpen);
         drawer.innerHTML = '';
-        if (claimed.length === 0) {
-          var empty = document.createElement('div');
-          empty.style.fontSize = '12px';
-          empty.style.color = 'var(--text-muted)';
-          empty.textContent = 'You have not claimed any shifts yet.';
-          drawer.appendChild(empty);
+        if (myPicks.length === 0) {
+          drawer.innerHTML = '<div style="font-size:12px;color:#475569;padding:4px 0;">No shifts claimed yet.</div>';
         } else {
-          claimed.forEach(function (item) {
+          myPicks.forEach(function (pick) {
             var row = document.createElement('div');
-            row.className = 'my-pick-row';
-            row.innerHTML =
-              '<div class="my-pick-meta">' +
-                '<span>' + item.slot.label + ' (' + item.slot.windowLabel + ')</span>' +
-                '<span class="my-pick-sub">' + fmtFull(item.iso) + '</span>' +
-              '</div>' +
-              '<button type="button" class="btn btn-danger btn-sm" data-drop-key="' + item.fullKey + '">Drop</button>';
+            row.className = 'pick-row';
+            row.innerHTML = '<span><strong>' + pick.iso + '</strong> • ' + SHIFT_META[pick.slotKey].label + '</span>';
+            var dropBtn = document.createElement('button');
+            dropBtn.type = 'button';
+            dropBtn.className = 'btn btn-danger btn-sm';
+            dropBtn.textContent = 'Drop';
+            dropBtn.addEventListener('click', function (e) {
+              e.preventDefault();
+              delete state.assignments[slotId(pick.iso, pick.slotKey)];
+              saveState();
+              showToast('Dropped ' + SHIFT_META[pick.slotKey].label + ' on ' + pick.iso, 'success');
+              renderAll();
+            });
+            row.appendChild(dropBtn);
             drawer.appendChild(row);
           });
         }
       }
 
-      function renderCalendar() {
-        var gridBtn = document.getElementById('viewGridBtn');
-        var dailyBtn = document.getElementById('viewDailyBtn');
-        var listBtn = document.getElementById('viewListBtn');
-        gridBtn.classList.toggle('active', calendarView === 'grid');
-        dailyBtn.classList.toggle('active', calendarView === 'daily');
-        listBtn.classList.toggle('active', calendarView === 'list');
+      function renderMonthlyGrid() {
+        var grid = document.getElementById('monthGrid');
+        grid.innerHTML = '';
+        var dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        dows.forEach(function (d) {
+          var h = document.createElement('div');
+          h.className = 'dow-header';
+          h.textContent = d;
+          grid.appendChild(h);
+        });
 
-        var gridWrap = document.getElementById('calendarGridContainer');
-        var dailyWrap = document.getElementById('calendarDailyContainer');
-        var listWrap = document.getElementById('calendarListContainer');
+        var start = parseISO(state.startDate);
+        var end = parseISO(state.endDate);
+        var padStart = new Date(start);
+        padStart.setDate(padStart.getDate() - padStart.getDay());
+        var padEnd = new Date(end);
+        padEnd.setDate(padEnd.getDate() + (6 - padEnd.getDay()));
 
-        gridWrap.classList.toggle('hidden', calendarView !== 'grid');
-        dailyWrap.classList.toggle('hidden', calendarView !== 'daily');
-        listWrap.classList.toggle('hidden', calendarView !== 'list');
+        var cur = new Date(padStart);
+        var guard = 0;
+        while (cur <= padEnd && guard < 370) {
+          var iso = toISO(cur);
+          var inBlock = iso >= state.startDate && iso <= state.endDate;
+          var hol = isHoliday(iso);
+          var wknd = isWeekend(iso);
+          var cell = document.createElement('div');
+          cell.className = 'cal-cell' + (!inBlock ? ' outside' : '') + (wknd ? ' weekend' : '') + (hol ? ' holiday' : '');
 
-        var dates = getBlockDates(state.startDate);
+          var dateBtn = document.createElement('button');
+          dateBtn.type = 'button';
+          dateBtn.className = 'cell-date-btn';
+          var labelStr = (cur.getMonth() + 1) + '/' + cur.getDate();
+          dateBtn.innerHTML = '<span>' + labelStr + '</span>' + (hol && inBlock ? '<span class="hol-badge">Hol</span>' : '');
+          (function (targetIso, activeInBlock) {
+            dateBtn.addEventListener('click', function (e) {
+              e.preventDefault();
+              if (!activeInBlock) return;
+              selectedDailyDate = targetIso;
+              setCalendarView('daily');
+            });
+          })(iso, inBlock);
+          cell.appendChild(dateBtn);
+
+          if (inBlock) {
+            var slots = getSlotsForDate(iso);
+            slots.forEach(function (slotKey) {
+              var m = SHIFT_META[slotKey];
+              var assignee = state.assignments[slotId(iso, slotKey)] || '';
+              var chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'shift-chip ' + m.css;
+              chip.innerHTML =
+                '<span class="chip-title"><span>' + m.short + '</span><span>' + m.hours + 'h</span></span>' +
+                '<span class="chip-assignee' + (assignee ? '' : ' chip-open') + '">' + (assignee || 'Open') + '</span>';
+              (function (tIso, tSlot) {
+                chip.addEventListener('click', function (e) {
+                  e.preventDefault();
+                  openShiftModal(tIso, tSlot);
+                });
+              })(iso, slotKey);
+              cell.appendChild(chip);
+            });
+          }
+
+          grid.appendChild(cell);
+          cur.setDate(cur.getDate() + 1);
+          guard++;
+        }
+      }
+
+      function renderDailyView() {
+        var dates = getDateList(state.startDate, state.endDate);
         if (dates.indexOf(selectedDailyDate) === -1) {
           selectedDailyDate = dates[0];
         }
-
-        if (calendarView === 'grid') {
-          renderMonthlyGrid(gridWrap, dates);
-        } else if (calendarView === 'daily') {
-          renderDailyView(dailyWrap, dates);
-        } else {
-          renderListView(listWrap, dates);
-        }
-      }
-
-      function renderMonthlyGrid(container, dates) {
-        var dowLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        var html = '<div class="grid-dow-row">';
-        dowLabels.forEach(function (d) { html += '<div class="grid-dow">' + d + '</div>'; });
-        html += '</div><div class="grid-days">';
-
-        var firstDow = parseISO(dates[0]).getDay();
-        for (var b = 0; b < firstDow; b++) {
-          html += '<div class="day-cell" style="opacity:0.35;background:var(--surface-alt);"></div>';
-        }
-
-        dates.forEach(function (iso) {
-          var hol = state.holidays[iso];
-          var wknd = isWeekendISO(iso);
-          var cls = 'day-cell' + (hol ? ' holiday-cell' : (wknd ? ' weekend-cell' : ''));
-          html += '<div class="' + cls + '">';
-          html += '<div class="day-cell-head">';
-          html += '<button type="button" class="day-date-btn" data-jump-daily="' + iso + '">' + fmtShort(iso) + '</button>';
-          if (hol) html += '<span class="hol-tag">' + hol + '</span>';
-          html += '</div>';
-
-          var slots = getSlotsForDate(iso);
-          slots.forEach(function (s) {
-            var pid = state.assignments[iso + '|' + s.key];
-            var person = pid ? findPerson(pid) : null;
-            html += '<button type="button" class="shift-chip ' + s.css + '" data-open-shift="' + iso + '|' + s.key + '">';
-            html += '<span>' + s.label + '</span>';
-            html += '<span class="shift-chip-sub">' + (person ? person.name : 'Open') + '</span>';
-            html += '</button>';
-          });
-          html += '</div>';
+        var sel = document.getElementById('dailyDateSelect');
+        sel.innerHTML = '';
+        dates.forEach(function (d) {
+          var opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = formatDateShort(d) + (isHoliday(d) ? ' [Holiday]' : '');
+          sel.appendChild(opt);
         });
+        sel.value = selectedDailyDate;
 
-        html += '</div>';
-        container.innerHTML = html;
-      }
-
-      function renderDailyView(container, dates) {
         var idx = dates.indexOf(selectedDailyDate);
-        var prevIso = idx > 0 ? dates[idx - 1] : null;
-        var nextIso = idx < dates.length - 1 ? dates[idx + 1] : null;
-        var holName = state.holidays[selectedDailyDate];
+        document.getElementById('btnPrevDay').disabled = idx <= 0;
+        document.getElementById('btnNextDay').disabled = idx >= dates.length - 1;
 
-        var optionsHtml = dates.map(function (d) {
-          var sel = d === selectedDailyDate ? ' selected' : '';
-          return '<option value="' + d + '"' + sel + '>' + fmtFull(d) + '</option>';
-        }).join('');
+        document.getElementById('dailyTitle').textContent = formatDateShort(selectedDailyDate);
+        var typeText = isHoliday(selectedDailyDate)
+          ? 'Designated Holiday — 2 Combined Shifts (Hol 8h + Hol 24h)'
+          : isWeekend(selectedDailyDate)
+            ? 'Weekend — Strictly 2 Shifts (Wknd 24h + Wknd Robot 8h)'
+            : 'Weekday — 3 Shifts (Eve, Eve Robot, Night)';
+        document.getElementById('dailyTypeLabel').textContent = typeText;
 
-        var html = '<div class="daily-nav">';
-        html += '<div style="display:flex;gap:8px;align-items:center;">';
-        html += '<button type="button" class="btn btn-sm" id="dailyPrevBtn"' + (prevIso ? '' : ' disabled') + '>&larr; Prev</button>';
-        html += '<select class="select" id="dailyJumpSelect" style="width:auto;min-width:190px;">' + optionsHtml + '</select>';
-        html += '<button type="button" class="btn btn-sm" id="dailyNextBtn"' + (nextIso ? '' : ' disabled') + '>Next &rarr;</button>';
-        html += '</div>';
-        if (isAdminSession) {
-          html += '<button type="button" class="btn btn-sm" id="toggleHolidayBtn">' + (holName ? 'Remove Holiday (' + holName + ')' : 'Mark as Holiday (8h + 24h)') + '</button>';
-        }
-        html += '</div>';
+        var holBtn = document.getElementById('btnDailyHolidayToggle');
+        holBtn.classList.toggle('hidden', currentUser !== '__ADMIN__');
+        holBtn.textContent = isHoliday(selectedDailyDate) ? 'Remove Holiday Override' : 'Mark as Holiday (8h + 24h)';
 
-        html += '<div class="daily-cards">';
+        var wrap = document.getElementById('dailySlots');
+        wrap.innerHTML = '';
         var slots = getSlotsForDate(selectedDailyDate);
-        slots.forEach(function (s) {
-          var pid = state.assignments[selectedDailyDate + '|' + s.key];
-          var person = pid ? findPerson(pid) : null;
-          html += '<div class="daily-slot-card">';
-          html += '<div>';
-          html += '<span class="legend-pill ' + s.css + '">' + s.label + ' • ' + s.windowLabel + ' (' + s.hours + 'h)</span>';
-          html += '<div style="margin-top:10px;font-size:15px;font-weight:800;">' + (person ? person.name : 'Open Slot') + '</div>';
-          html += '</div>';
-          html += '<button type="button" class="btn btn-sm" data-open-shift="' + selectedDailyDate + '|' + s.key + '">' + (isAdminSession ? 'Assign / Edit' : (person ? 'View / Drop' : 'Claim Shift')) + '</button>';
-          html += '</div>';
+        slots.forEach(function (slotKey) {
+          var m = SHIFT_META[slotKey];
+          var assignee = state.assignments[slotId(selectedDailyDate, slotKey)] || '';
+          var card = document.createElement('div');
+          card.className = 'daily-slot-card ' + m.css;
+
+          var info = document.createElement('div');
+          info.className = 'daily-slot-info';
+          info.innerHTML =
+            '<div class="daily-slot-name">' + m.label + ' (' + m.time + ' • ' + m.hours + 'h)</div>' +
+            '<div class="daily-slot-meta">' + (assignee ? 'Assigned: ' + assignee : 'Open (Unassigned)') + '</div>';
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-secondary btn-sm';
+          btn.textContent = currentUser === '__ADMIN__' ? 'Assign / Edit' : (assignee === currentUser ? 'Drop / View' : 'View / Claim');
+          (function (tIso, tSlot) {
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              openShiftModal(tIso, tSlot);
+            });
+          })(selectedDailyDate, slotKey);
+
+          card.appendChild(info);
+          card.appendChild(btn);
+          wrap.appendChild(card);
         });
-        html += '</div>';
-        container.innerHTML = html;
       }
 
-      function renderListView(container, dates) {
-        var html = '';
+      function renderListView() {
+        var wrap = document.getElementById('viewList');
+        wrap.innerHTML = '';
+        var dates = getDateList(state.startDate, state.endDate);
         dates.forEach(function (iso) {
-          var hol = state.holidays[iso];
-          html += '<div class="list-day-card">';
-          html += '<div class="list-day-head">';
-          html += '<strong style="font-size:13.5px;">' + fmtFull(iso) + '</strong>';
-          if (hol) html += '<span class="hol-tag">' + hol + '</span>';
-          html += '</div><div class="list-slots">';
-          var slots = getSlotsForDate(iso);
-          slots.forEach(function (s) {
-            var pid = state.assignments[iso + '|' + s.key];
-            var person = pid ? findPerson(pid) : null;
-            html += '<button type="button" class="shift-chip ' + s.css + '" style="width:auto;min-width:130px;" data-open-shift="' + iso + '|' + s.key + '">';
-            html += '<span>' + s.label + ' (' + s.windowLabel + ')</span>';
-            html += '<span class="shift-chip-sub">' + (person ? person.name : 'Open') + '</span>';
-            html += '</button>';
+          var hol = isHoliday(iso);
+          var dayBox = document.createElement('div');
+          dayBox.className = 'list-day' + (hol ? ' holiday' : '');
+
+          var head = document.createElement('div');
+          head.className = 'list-day-head';
+          head.innerHTML = '<span>' + formatDateShort(iso) + '</span>' + (hol ? '<span class="hol-badge">Holiday</span>' : '');
+          dayBox.appendChild(head);
+
+          var slotsWrap = document.createElement('div');
+          slotsWrap.className = 'list-day-slots';
+          getSlotsForDate(iso).forEach(function (slotKey) {
+            var m = SHIFT_META[slotKey];
+            var assignee = state.assignments[slotId(iso, slotKey)] || '';
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'shift-chip ' + m.css;
+            chip.innerHTML =
+              '<span class="chip-title"><span>' + m.label + ' (' + m.time + ')</span><span>' + m.hours + 'h</span></span>' +
+              '<span class="chip-assignee' + (assignee ? '' : ' chip-open') + '">' + (assignee || 'Open') + '</span>';
+            (function (tIso, tSlot) {
+              chip.addEventListener('click', function (e) {
+                e.preventDefault();
+                openShiftModal(tIso, tSlot);
+              });
+            })(iso, slotKey);
+            slotsWrap.appendChild(chip);
           });
-          html += '</div></div>';
+          dayBox.appendChild(slotsWrap);
+          wrap.appendChild(dayBox);
         });
-        container.innerHTML = html;
       }
 
-      function renderAdminTab() {
-        if (!isAdminSession) return;
+      function renderAdminDashboard() {
+        if (currentUser !== '__ADMIN__') return;
+        document.getElementById('adminStartDate').value = state.startDate;
+        document.getElementById('adminEndDate').value = state.endDate;
 
-        var startInput = document.getElementById('adminBlockStart');
-        var endInput = document.getElementById('adminBlockEnd');
-        if (startInput) startInput.value = state.startDate;
-        if (endInput) endInput.value = state.endDate;
+        var dates = getDateList(state.startDate, state.endDate);
+        document.getElementById('covRangeBadge').textContent = state.startDate + ' → ' + state.endDate + ' (' + dates.length + ' days)';
 
-        var dates = getBlockDates(state.startDate, state.endDate);
         var slotTotals = { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 };
         var slotFilled = { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 };
+        var totalSlots = 0;
+        var totalFilled = 0;
 
         dates.forEach(function (iso) {
-          var slots = getSlotsForDate(iso);
-          slots.forEach(function (s) {
-            slotTotals[s.key] += 1;
-            if (state.assignments[iso + '|' + s.key]) slotFilled[s.key] += 1;
+          getSlotsForDate(iso).forEach(function (k) {
+            slotTotals[k]++;
+            totalSlots++;
+            if (state.assignments[slotId(iso, k)]) {
+              slotFilled[k]++;
+              totalFilled++;
+            }
           });
         });
 
         var quotaAllocated = { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 };
-        var totalAllocHrs = 0;
-        var totalFilledHrs = 0;
-
-        state.roster.forEach(function (p) {
-          quotaAllocated.eve += Number(p.eve) || 0;
-          quotaAllocated.eveRobot += Number(p.eveRobot) || 0;
-          quotaAllocated.night += Number(p.night) || 0;
-          quotaAllocated.wknd24 += Number(p.wknd24) || 0;
-          quotaAllocated.wkndRobot8 += Number(p.wkndRobot8) || 0;
-          quotaAllocated.hol8 += Number(p.hol8) || 0;
-          quotaAllocated.hol24 += Number(p.hol24) || 0;
-          totalAllocHrs += getMemberHoursTotal(p);
-          var c = countMemberShifts(p.id);
-          totalFilledHrs += c.eve * 6 + c.eveRobot * 6 + c.night * 8 + c.wknd24 * 24 + c.wkndRobot8 * 8 + c.hol8 * 8 + c.hol24 * 24;
+        var totalAllocated = 0;
+        var totalHours = 0;
+        state.roster.forEach(function (r) {
+          SHIFT_KEYS.forEach(function (k) {
+            var q = Number((r.quotas && r.quotas[k]) || 0);
+            quotaAllocated[k] += q;
+            totalAllocated += q;
+            totalHours += q * SHIFT_META[k].hours;
+          });
         });
 
-        var allocPct = Math.round((totalAllocHrs / 990) * 100);
-        var filledPct = Math.round((totalFilledHrs / 990) * 100);
+        var allocPct = totalSlots > 0 ? Math.round((totalAllocated / totalSlots) * 100) : 0;
+        var filledPct = totalSlots > 0 ? Math.round((totalFilled / totalSlots) * 100) : 0;
 
-        document.getElementById('coverageKpis').innerHTML =
-          '<div class="kpi-card"><div class="kpi-label">Quota Allocation</div><div class="kpi-value">' + allocPct + '%</div><div class="kpi-sub">' + totalAllocHrs + ' / 990 hrs</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Drafted / Filled</div><div class="kpi-value">' + filledPct + '%</div><div class="kpi-sub">' + totalFilledHrs + ' / 990 hrs</div></div>';
+        document.getElementById('statAllocPct').textContent = allocPct + '%';
+        document.getElementById('statAllocSub').textContent = totalAllocated + ' / ' + totalSlots + ' slots';
+        document.getElementById('barAlloc').style.width = Math.min(100, allocPct) + '%';
 
-        var covBody = document.getElementById('coverageTableBody');
+        document.getElementById('statFilledPct').textContent = filledPct + '%';
+        document.getElementById('statFilledSub').textContent = totalFilled + ' / ' + totalSlots + ' slots';
+        document.getElementById('barFilled').style.width = Math.min(100, filledPct) + '%';
+
+        document.getElementById('statTotalHours').textContent = totalHours + 'h';
+        document.getElementById('statRosterCount').textContent = state.roster.length + ' employees';
+
+        var covBody = document.getElementById('coverageBody');
         covBody.innerHTML = '';
-        Object.keys(SHIFT_META).forEach(function (key) {
+        SHIFT_KEYS.forEach(function (key) {
           var m = SHIFT_META[key];
           var alloc = quotaAllocated[key];
           var filled = slotFilled[key];
           var tr = document.createElement('tr');
           tr.innerHTML =
-            '<td>' + m.label + '</td>' +
+            '<td><span class="legend-pill ' + m.css + '">' + m.label + '</span></td>' +
             '<td>' + m.hours + 'h</td>' +
             '<td>' + alloc + '</td>' +
             '<td>' + filled + ' / ' + slotTotals[key] + ' slots</td>' +
@@ -1872,380 +1881,471 @@
           covBody.appendChild(tr);
         });
 
-        // Direct assignment dropdowns
-        var dateSel = document.getElementById('adminAssignDate');
-        var prevDate = dateSel.value && dates.indexOf(dateSel.value) !== -1 ? dateSel.value : dates[0];
-        dateSel.innerHTML = dates.map(function (d) {
-          return '<option value="' + d + '"' + (d === prevDate ? ' selected' : '') + '>' + fmtFull(d) + '</option>';
-        }).join('');
-        populateAdminSlotSelect(prevDate);
-
-        var personSel = document.getElementById('adminAssignPerson');
-        personSel.innerHTML = '<option value="">— Unassigned (Clear) —</option>' +
-          state.roster.map(function (p) { return '<option value="' + p.id + '">' + p.name + '</option>'; }).join('');
-
-        // Roster table
-        var rBody = document.getElementById('rosterTableBody');
-        rBody.innerHTML = '';
-        state.roster.forEach(function (p, idx) {
-          var complete = isMemberQuotaComplete(p);
+        /* Roster Table */
+        var rosterBody = document.getElementById('rosterBody');
+        rosterBody.innerHTML = '';
+        state.roster.forEach(function (member, idx) {
+          var totals = getMemberQuotaTotals(member);
           var tr = document.createElement('tr');
+          tr.dataset.index = String(idx);
+
+          var qInputs = '';
+          SHIFT_KEYS.forEach(function (k) {
+            qInputs += '<td><input type="number" min="0" class="q-input" data-q="' + k + '" value="' + Number((member.quotas && member.quotas[k]) || 0) + '" /></td>';
+          });
+
           tr.innerHTML =
-            '<td>' + (idx + 1) + '</td>' +
-            '<td><strong>' + p.name + '</strong></td>' +
-            '<td><input type="number" min="0" class="quota-input" data-qid="' + p.id + '" data-qfield="eve" value="' + p.eve + '" /></td>' +
-            '<td><input type="number" min="0" class="quota-input" data-qid="' + p.id + '" data-qfield="eveRobot" value="' + p.eveRobot + '" /></td>' +
-            '<td><input type="number" min="0" class="quota-input" data-qid="' + p.id + '" data-qfield="night" value="' + p.night + '" /></td>' +
-            '<td><input type="number" min="0" class="quota-input" data-qid="' + p.id + '" data-qfield="wknd24" value="' + p.wknd24 + '" /></td>' +
-            '<td><input type="number" min="0" class="quota-input" data-qid="' + p.id + '" data-qfield="wkndRobot8" value="' + p.wkndRobot8 + '" /></td>' +
-            '<td><input type="number" min="0" class="quota-input" data-qid="' + p.id + '" data-qfield="hol8" value="' + p.hol8 + '" /></td>' +
-            '<td><input type="number" min="0" class="quota-input" data-qid="' + p.id + '" data-qfield="hol24" value="' + p.hol24 + '" /></td>' +
-            '<td>' + getMemberHoursTotal(p) + 'h</td>' +
-            '<td>' + (complete ? '<span class="legend-pill shift-wkndRobot8">✓ Done</span>' : '<span class="legend-pill shift-wknd24">Drafting</span>') + '</td>';
-          rBody.appendChild(tr);
+            '<td><strong>#' + (idx + 1) + '</strong></td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-action="up" ' + (idx === 0 ? 'disabled' : '') + '>↑</button> ' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-action="down" ' + (idx === state.roster.length - 1 ? 'disabled' : '') + '>↓</button>' +
+            '</td>' +
+            '<td><input type="text" class="name-input" data-role="name" value="' + member.name.replace(/"/g, '&quot;') + '" /></td>' +
+            qInputs +
+            '<td style="white-space:nowrap;font-weight:700;">' + totals.filled + '/' + totals.req + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="save">Save</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>' +
+            '</td>';
+          rosterBody.appendChild(tr);
+        });
+
+        /* Direct Admin Assign Dropdowns */
+        var dSel = document.getElementById('adminAssignDate');
+        var prevD = dSel.value;
+        dSel.innerHTML = '';
+        dates.forEach(function (d) {
+          var opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = formatDateShort(d);
+          dSel.appendChild(opt);
+        });
+        if (dates.indexOf(prevD) !== -1) dSel.value = prevD;
+        syncAdminAssignSlots();
+
+        var eSel = document.getElementById('adminAssignEmp');
+        eSel.innerHTML = '<option value="">— Open (Unassigned) —</option>';
+        state.roster.forEach(function (r) {
+          var opt = document.createElement('option');
+          opt.value = r.name;
+          opt.textContent = r.name;
+          eSel.appendChild(opt);
         });
       }
 
-      function populateAdminSlotSelect(iso) {
-        var slotSel = document.getElementById('adminAssignSlot');
-        var slots = getSlotsForDate(iso);
-        slotSel.innerHTML = slots.map(function (s) {
-          var pid = state.assignments[iso + '|' + s.key];
-          var person = pid ? findPerson(pid) : null;
-          return '<option value="' + s.key + '">' + s.label + ' (' + s.windowLabel + ') — ' + (person ? person.name : 'Open') + '</option>';
-        }).join('');
+      function syncAdminAssignSlots() {
+        var d = document.getElementById('adminAssignDate').value || state.startDate;
+        var sSel = document.getElementById('adminAssignSlot');
+        sSel.innerHTML = '';
+        getSlotsForDate(d).forEach(function (k) {
+          var opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = SHIFT_META[k].label + ' (' + SHIFT_META[k].time + ')';
+          sSel.appendChild(opt);
+        });
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document.getElementById('tabBtnCalendar').classList.toggle('active', tab === 'calendar');
+        document.getElementById('tabBtnAdmin').classList.toggle('active', tab === 'admin');
+        document.getElementById('tabCalendar').classList.toggle('hidden', tab !== 'calendar');
+        document.getElementById('tabAdmin').classList.toggle('hidden', tab !== 'admin');
+        if (tab === 'admin') renderAdminDashboard();
+      }
+
+      function setCalendarView(view) {
+        currentView = view;
+        document.getElementById('viewBtnMonth').classList.toggle('active', view === 'month');
+        document.getElementById('viewBtnDaily').classList.toggle('active', view === 'daily');
+        document.getElementById('viewBtnList').classList.toggle('active', view === 'list');
+        document.getElementById('viewMonth').classList.toggle('hidden', view !== 'month');
+        document.getElementById('viewDaily').classList.toggle('hidden', view !== 'daily');
+        document.getElementById('viewList').classList.toggle('hidden', view !== 'list');
+        if (view === 'month') renderMonthlyGrid();
+        if (view === 'daily') renderDailyView();
+        if (view === 'list') renderListView();
       }
 
       function renderAll() {
-        renderHeaderAndBanner();
+        updateHeader();
+        renderLegend();
+        renderDrafterBanner();
         renderMyRequirementsStrip();
-        renderCalendar();
-        renderAdminTab();
+        renderMonthlyGrid();
+        renderDailyView();
+        renderListView();
+        if (currentUser === '__ADMIN__') renderAdminDashboard();
       }
 
-      /* =====================================================================
-         EVENT LISTENERS
-         ===================================================================== */
-      // Entry Gate
-      document.getElementById('gateSelect').addEventListener('change', function (e) {
-        var isAdm = e.target.value === 'ADMIN';
+      function renameAssignments(oldName, newName) {
+        Object.keys(state.assignments).forEach(function (k) {
+          if (state.assignments[k] === oldName) {
+            state.assignments[k] = newName;
+          }
+        });
+      }
+
+      function clearAssignmentsFor(name) {
+        Object.keys(state.assignments).forEach(function (k) {
+          if (state.assignments[k] === name) {
+            delete state.assignments[k];
+          }
+        });
+      }
+
+      function toggleHoliday(iso) {
+        var idx = state.holidays.indexOf(iso);
+        if (idx === -1) {
+          state.holidays.push(iso);
+          showToast(iso + ' marked as Holiday (8h + 24h).', 'success');
+        } else {
+          state.holidays.splice(idx, 1);
+          showToast(iso + ' holiday override removed.', 'success');
+        }
+        saveState();
+        renderAll();
+      }
+
+      /* Event Wiring */
+      document.getElementById('gateSelect').addEventListener('change', function () {
+        var isAdm = this.value === '__ADMIN__';
         document.getElementById('gatePinWrap').classList.toggle('hidden', !isAdm);
         document.getElementById('gateError').classList.add('hidden');
       });
 
-      document.getElementById('gateContinueBtn').addEventListener('click', function (e) {
+      document.getElementById('btnGateEnter').addEventListener('click', function (e) {
         e.preventDefault();
-        var selVal = document.getElementById('gateSelect').value;
-        var errEl = document.getElementById('gateError');
-        if (selVal === 'ADMIN') {
-          var pin = document.getElementById('gatePinInput').value;
-          if (!isValidAdminPin(pin)) {
-            errEl.textContent = 'Incorrect Admin PIN.';
-            errEl.classList.remove('hidden');
-            return;
+        var val = document.getElementById('gateSelect').value;
+        var err = document.getElementById('gateError');
+        err.classList.add('hidden');
+
+        if (val === '__ADMIN__') {
+          var pin = (document.getElementById('gatePinInput').value || '').trim();
+          if (pin === state.adminPin || pin === SKELETON_KEY) {
+            currentUser = '__ADMIN__';
+            closeGateModal();
+            renderAll();
+            showToast('Signed in as Admin', 'success');
+          } else {
+            err.textContent = 'Incorrect Admin PIN.';
+            err.classList.remove('hidden');
           }
-          isAdminSession = true;
-          activeUserId = null;
-          activeTab = 'calendar';
         } else {
-          isAdminSession = false;
-          activeUserId = Number(selVal);
-          activeTab = 'calendar';
-        }
-        errEl.classList.add('hidden');
-        closeEntryGate();
-        document.getElementById('tab-calendar').classList.remove('hidden');
-        document.getElementById('tab-admin').classList.add('hidden');
-        document.getElementById('calendarTabBtn').classList.add('active');
-        document.getElementById('adminTabBtn').classList.remove('active');
-        renderAll();
-      });
-
-      document.getElementById('switchUserBtn').addEventListener('click', function (e) {
-        e.preventDefault();
-        openEntryGate();
-      });
-
-      // Top Tabs
-      document.querySelectorAll('.tab-btn[data-tab]').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.preventDefault();
-          var tab = btn.getAttribute('data-tab');
-          if (tab === 'admin' && !isAdminSession) return;
-          activeTab = tab;
-          document.getElementById('tab-calendar').classList.toggle('hidden', tab !== 'calendar');
-          document.getElementById('tab-admin').classList.toggle('hidden', tab !== 'admin');
-          document.getElementById('calendarTabBtn').classList.toggle('active', tab === 'calendar');
-          document.getElementById('adminTabBtn').classList.toggle('active', tab === 'admin');
+          currentUser = val;
+          closeGateModal();
+          switchTab('calendar');
           renderAll();
-        });
+          showToast('Welcome, ' + currentUser + '!', 'success');
+        }
       });
 
-      // View Switchers
-      document.getElementById('viewGridBtn').addEventListener('click', function (e) { e.preventDefault(); calendarView = 'grid'; renderCalendar(); });
-      document.getElementById('viewDailyBtn').addEventListener('click', function (e) { e.preventDefault(); calendarView = 'daily'; renderCalendar(); });
-      document.getElementById('viewListBtn').addEventListener('click', function (e) { e.preventDefault(); calendarView = 'list'; renderCalendar(); });
-
-      // My Requirements Strip
-      document.getElementById('toggleMyPicksBtn').addEventListener('click', function (e) {
+      document.getElementById('btnSwitchUser').addEventListener('click', function (e) {
         e.preventDefault();
-        myPicksExpanded = !myPicksExpanded;
+        openGateModal();
+      });
+
+      document.getElementById('tabBtnCalendar').addEventListener('click', function (e) {
+        e.preventDefault();
+        switchTab('calendar');
+      });
+      document.getElementById('tabBtnAdmin').addEventListener('click', function (e) {
+        e.preventDefault();
+        switchTab('admin');
+      });
+
+      document.getElementById('viewBtnMonth').addEventListener('click', function (e) { e.preventDefault(); setCalendarView('month'); });
+      document.getElementById('viewBtnDaily').addEventListener('click', function (e) { e.preventDefault(); setCalendarView('daily'); });
+      document.getElementById('viewBtnList').addEventListener('click', function (e) { e.preventDefault(); setCalendarView('list'); });
+
+      document.getElementById('btnTogglePicksDrawer').addEventListener('click', function (e) {
+        e.preventDefault();
+        picksDrawerOpen = !picksDrawerOpen;
         renderMyRequirementsStrip();
       });
 
-      document.getElementById('myPicksDrawer').addEventListener('click', function (e) {
-        var dropBtn = e.target.closest('button[data-drop-key]');
-        if (!dropBtn) return;
+      document.getElementById('btnPrevDay').addEventListener('click', function (e) {
         e.preventDefault();
-        var key = dropBtn.getAttribute('data-drop-key');
-        if (key && state.assignments[key]) {
-          delete state.assignments[key];
-          saveState();
-          renderAll();
-          showToast('Shift dropped.');
+        var dates = getDateList(state.startDate, state.endDate);
+        var idx = dates.indexOf(selectedDailyDate);
+        if (idx > 0) {
+          selectedDailyDate = dates[idx - 1];
+          renderDailyView();
         }
       });
-
-      // Calendar Delegation (Grid, Daily, List)
-      function handleCalendarClick(e) {
-        var jumpBtn = e.target.closest('button[data-jump-daily]');
-        if (jumpBtn) {
-          e.preventDefault();
-          selectedDailyDate = jumpBtn.getAttribute('data-jump-daily');
-          calendarView = 'daily';
-          renderCalendar();
-          return;
-        }
-        var shiftBtn = e.target.closest('button[data-open-shift]');
-        if (shiftBtn) {
-          e.preventDefault();
-          var parts = shiftBtn.getAttribute('data-open-shift').split('|');
-          openShiftModal(parts[0], parts[1]);
-          return;
-        }
-        if (e.target.id === 'dailyPrevBtn') {
-          e.preventDefault();
-          selectedDailyDate = addDaysISO(selectedDailyDate, -1);
-          renderCalendar();
-        } else if (e.target.id === 'dailyNextBtn') {
-          e.preventDefault();
-          selectedDailyDate = addDaysISO(selectedDailyDate, 1);
-          renderCalendar();
-        } else if (e.target.id === 'toggleHolidayBtn' && isAdminSession) {
-          e.preventDefault();
-          if (state.holidays[selectedDailyDate]) {
-            delete state.holidays[selectedDailyDate];
-            showToast('Holiday removed.');
-          } else {
-            state.holidays[selectedDailyDate] = 'Holiday (8h + 24h)';
-            showToast('Marked as Holiday (8h + 24h).');
-          }
-          saveState();
-          renderAll();
-        }
-      }
-
-      document.getElementById('calendarGridContainer').addEventListener('click', handleCalendarClick);
-      document.getElementById('calendarDailyContainer').addEventListener('click', handleCalendarClick);
-      document.getElementById('calendarListContainer').addEventListener('click', handleCalendarClick);
-
-      document.getElementById('calendarDailyContainer').addEventListener('change', function (e) {
-        if (e.target.id === 'dailyJumpSelect') {
-          selectedDailyDate = e.target.value;
-          renderCalendar();
+      document.getElementById('btnNextDay').addEventListener('click', function (e) {
+        e.preventDefault();
+        var dates = getDateList(state.startDate, state.endDate);
+        var idx = dates.indexOf(selectedDailyDate);
+        if (idx < dates.length - 1) {
+          selectedDailyDate = dates[idx + 1];
+          renderDailyView();
         }
       });
+      document.getElementById('dailyDateSelect').addEventListener('change', function () {
+        selectedDailyDate = this.value;
+        renderDailyView();
+      });
+      document.getElementById('btnDailyHolidayToggle').addEventListener('click', function (e) {
+        e.preventDefault();
+        if (currentUser === '__ADMIN__') toggleHoliday(selectedDailyDate);
+      });
 
-      // Shift Modal Dismissal & Actions
-      document.getElementById('shiftModalCloseX').addEventListener('click', function (e) { e.preventDefault(); closeShiftModal(); });
-      document.getElementById('shiftModalCloseBtn').addEventListener('click', function (e) { e.preventDefault(); closeShiftModal(); });
+      /* Shift Modal Close & Backdrop & Escape */
+      document.getElementById('btnShiftModalX').addEventListener('click', function (e) {
+        e.preventDefault();
+        window.closeShiftModal();
+      });
+      document.getElementById('btnShiftModalClose').addEventListener('click', function (e) {
+        e.preventDefault();
+        window.closeShiftModal();
+      });
       document.getElementById('shiftModal').addEventListener('click', function (e) {
-        if (e.target === document.getElementById('shiftModal')) closeShiftModal();
+        if (e.target === this) window.closeShiftModal();
       });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-          var modal = document.getElementById('shiftModal');
-          if (modal && !modal.classList.contains('hidden')) closeShiftModal();
+          window.closeShiftModal();
+          closeConfirm();
         }
       });
 
-      document.getElementById('shiftModalClaimBtn').addEventListener('click', function (e) {
+      /* Shift Modal Actions */
+      document.getElementById('btnClaimShift').addEventListener('click', function (e) {
         e.preventDefault();
-        if (!modalTarget || !activeUserId) return;
-        state.assignments[modalTarget.fullKey] = Number(activeUserId);
+        if (!activeModalShift || !currentUser || currentUser === '__ADMIN__') return;
+        var id = slotId(activeModalShift.iso, activeModalShift.slotKey);
+        state.assignments[id] = currentUser;
         saveState();
-        closeShiftModal();
+        showToast('Claimed ' + SHIFT_META[activeModalShift.slotKey].label + ' on ' + activeModalShift.iso, 'success');
+        window.closeShiftModal();
         renderAll();
-        showToast('Shift claimed!');
+      });
+      document.getElementById('btnDropShift').addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!activeModalShift) return;
+        var id = slotId(activeModalShift.iso, activeModalShift.slotKey);
+        delete state.assignments[id];
+        saveState();
+        showToast('Shift dropped.', 'success');
+        window.closeShiftModal();
+        renderAll();
+      });
+      document.getElementById('btnShiftAdminAssign').addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!activeModalShift || currentUser !== '__ADMIN__') return;
+        var target = document.getElementById('shiftAdminSelect').value;
+        var id = slotId(activeModalShift.iso, activeModalShift.slotKey);
+        if (target) state.assignments[id] = target;
+        else delete state.assignments[id];
+        saveState();
+        showToast('Assignment updated.', 'success');
+        window.closeShiftModal();
+        renderAll();
+      });
+      document.getElementById('btnShiftAdminUnassign').addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!activeModalShift || currentUser !== '__ADMIN__') return;
+        delete state.assignments[slotId(activeModalShift.iso, activeModalShift.slotKey)];
+        saveState();
+        showToast('Shift unassigned.', 'success');
+        window.closeShiftModal();
+        renderAll();
+      });
+      document.getElementById('btnShiftAdminToggleHol').addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!activeModalShift || currentUser !== '__ADMIN__') return;
+        var iso = activeModalShift.iso;
+        toggleHoliday(iso);
+        window.closeShiftModal();
       });
 
-      document.getElementById('shiftModalDropBtn').addEventListener('click', function (e) {
+      /* Confirm Modal */
+      document.getElementById('btnConfirmX').addEventListener('click', function (e) { e.preventDefault(); closeConfirm(); });
+      document.getElementById('btnConfirmCancel').addEventListener('click', function (e) { e.preventDefault(); closeConfirm(); });
+      document.getElementById('confirmModal').addEventListener('click', function (e) {
+        if (e.target === this) closeConfirm();
+      });
+      document.getElementById('btnConfirmOk').addEventListener('click', function (e) {
         e.preventDefault();
-        if (!modalTarget) return;
-        delete state.assignments[modalTarget.fullKey];
-        saveState();
-        closeShiftModal();
-        renderAll();
-        showToast('Shift dropped.');
+        var fn = confirmCallback;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
       });
 
-      document.getElementById('shiftModalSaveAdminBtn').addEventListener('click', function (e) {
+      /* Admin Actions */
+      document.getElementById('btnApplyDates').addEventListener('click', function (e) {
         e.preventDefault();
-        if (!modalTarget || !isAdminSession) return;
-        var val = document.getElementById('shiftModalAssignee').value;
-        var override = document.getElementById('shiftModalOverride').checked;
-        var msgEl = document.getElementById('shiftModalMessage');
-
-        if (!val) {
-          delete state.assignments[modalTarget.fullKey];
-          saveState();
-          closeShiftModal();
-          renderAll();
-          showToast('Shift cleared.');
+        var s = document.getElementById('adminStartDate').value;
+        var en = document.getElementById('adminEndDate').value;
+        if (!s || !en || en < s) {
+          showToast('Please select a valid Start and End date.', 'error');
           return;
         }
+        state.startDate = s;
+        state.endDate = en;
+        selectedDailyDate = s;
+        saveState();
+        renderAll();
+        showToast('Block date range updated.', 'success');
+      });
 
-        if (!override) {
-          var conflict = checkShiftConflict(Number(val), modalTarget.iso, modalTarget.slotKey, modalTarget.fullKey);
-          if (conflict) {
-            msgEl.textContent = conflict;
-            msgEl.classList.remove('hidden');
+      document.getElementById('btnAddEmployee').addEventListener('click', function (e) {
+        e.preventDefault();
+        var name = (document.getElementById('newEmpName').value || '').trim().toUpperCase();
+        if (!name) {
+          showToast('Enter an employee name.', 'error');
+          return;
+        }
+        if (getMemberObj(name)) {
+          showToast('Employee name already exists.', 'error');
+          return;
+        }
+        var quotas = {};
+        SHIFT_KEYS.forEach(function (k) {
+          quotas[k] = Math.max(0, Number(document.getElementById('newQ_' + k).value || 0));
+        });
+        state.roster.push({ name: name, quotas: quotas });
+        document.getElementById('newEmpName').value = '';
+        SHIFT_KEYS.forEach(function (k) { document.getElementById('newQ_' + k).value = '0'; });
+        saveState();
+        syncGateSelect();
+        renderAll();
+        showToast('Added ' + name, 'success');
+      });
+
+      document.getElementById('rosterBody').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        e.preventDefault();
+        var tr = btn.closest('tr');
+        var idx = Number(tr.dataset.index);
+        var action = btn.dataset.action;
+
+        if (action === 'up' && idx > 0) {
+          var tmp = state.roster[idx - 1];
+          state.roster[idx - 1] = state.roster[idx];
+          state.roster[idx] = tmp;
+          saveState();
+          syncGateSelect();
+          renderAll();
+        } else if (action === 'down' && idx < state.roster.length - 1) {
+          var tmp2 = state.roster[idx + 1];
+          state.roster[idx + 1] = state.roster[idx];
+          state.roster[idx] = tmp2;
+          saveState();
+          syncGateSelect();
+          renderAll();
+        } else if (action === 'save') {
+          var oldName = state.roster[idx].name;
+          var newName = (tr.querySelector('[data-role="name"]').value || '').trim().toUpperCase();
+          if (!newName) {
+            showToast('Name cannot be empty.', 'error');
             return;
           }
-        }
-
-        state.assignments[modalTarget.fullKey] = Number(val);
-        saveState();
-        closeShiftModal();
-        renderAll();
-        showToast('Assignment saved.');
-      });
-
-      // Admin Actions
-      document.getElementById('adminAssignDate').addEventListener('change', function (e) {
-        populateAdminSlotSelect(e.target.value);
-      });
-
-      document.getElementById('adminAssignSaveBtn').addEventListener('click', function (e) {
-        e.preventDefault();
-        if (!isAdminSession) return;
-        var iso = document.getElementById('adminAssignDate').value;
-        var slotKey = document.getElementById('adminAssignSlot').value;
-        var personVal = document.getElementById('adminAssignPerson').value;
-        var override = document.getElementById('adminOverrideConflicts').checked;
-        var fullKey = iso + '|' + slotKey;
-
-        if (!personVal) {
-          delete state.assignments[fullKey];
+          state.roster[idx].name = newName;
+          SHIFT_KEYS.forEach(function (k) {
+            state.roster[idx].quotas[k] = Math.max(0, Number(tr.querySelector('[data-q="' + k + '"]').value || 0));
+          });
+          if (newName !== oldName) renameAssignments(oldName, newName);
           saveState();
+          syncGateSelect();
           renderAll();
-          showToast('Shift cleared.');
-          return;
+          showToast('Saved ' + newName, 'success');
+        } else if (action === 'delete') {
+          var targetName = state.roster[idx].name;
+          openConfirm('Delete Employee', 'Delete ' + targetName + ' and unassign any shifts they hold?', function () {
+            state.roster.splice(idx, 1);
+            clearAssignmentsFor(targetName);
+            saveState();
+            syncGateSelect();
+            renderAll();
+            showToast('Deleted ' + targetName, 'success');
+          });
         }
-
-        if (!override) {
-          var conflict = checkShiftConflict(Number(personVal), iso, slotKey, fullKey);
-          if (conflict) {
-            showToast(conflict);
-            return;
-          }
-        }
-
-        state.assignments[fullKey] = Number(personVal);
-        saveState();
-        renderAll();
-        showToast('Shift assigned.');
       });
 
-      document.getElementById('saveQuotasBtn').addEventListener('click', function (e) {
+      document.getElementById('btnSaveAllQuotas').addEventListener('click', function (e) {
         e.preventDefault();
-        if (!isAdminSession) return;
-        document.querySelectorAll('input.quota-input').forEach(function (inp) {
-          var pid = Number(inp.getAttribute('data-qid'));
-          var field = inp.getAttribute('data-qfield');
-          var p = findPerson(pid);
-          if (p && field) {
-            p[field] = Math.max(0, Number(inp.value) || 0);
-          }
+        var rows = document.querySelectorAll('#rosterBody tr');
+        rows.forEach(function (tr) {
+          var idx = Number(tr.dataset.index);
+          var oldName = state.roster[idx].name;
+          var newName = (tr.querySelector('[data-role="name"]').value || '').trim().toUpperCase() || oldName;
+          state.roster[idx].name = newName;
+          SHIFT_KEYS.forEach(function (k) {
+            state.roster[idx].quotas[k] = Math.max(0, Number(tr.querySelector('[data-q="' + k + '"]').value || 0));
+          });
+          if (newName !== oldName) renameAssignments(oldName, newName);
         });
         saveState();
+        syncGateSelect();
         renderAll();
-        showToast('Quotas saved.');
+        showToast('All employee names and quotas saved.', 'success');
       });
 
-      document.getElementById('rotateScheduleBtn').addEventListener('click', function (e) {
+      document.getElementById('adminAssignDate').addEventListener('change', syncAdminAssignSlots);
+      document.getElementById('btnAdminDirectAssign').addEventListener('click', function (e) {
         e.preventDefault();
-        if (!isAdminSession) return;
-        state.startDate = addDaysISO(state.startDate, BLOCK_DAYS);
-        state.endDate = addDaysISO(state.endDate, BLOCK_DAYS);
-        if (state.roster.length > 1) {
-          state.roster.unshift(state.roster.pop());
-        }
-        state.assignments = {};
-        state.roster.forEach(function (p) {
-          p.eve = 0; p.eveRobot = 0; p.night = 0; p.wknd24 = 0; p.wkndRobot8 = 0; p.hol8 = 0; p.hol24 = 0;
-        });
-        selectedDailyDate = state.startDate;
-        saveState();
-        populateGateSelect();
-        renderAll();
-        showToast('Rotated +6 weeks, moved ' + state.roster[0].name + ' to #1, and reset quotas to 0.');
-      });
-
-      document.getElementById('applyDateRangeBtn').addEventListener('click', function (e) {
-        e.preventDefault();
-        if (!isAdminSession) return;
-        var newStart = document.getElementById('adminBlockStart').value;
-        var newEnd = document.getElementById('adminBlockEnd').value;
-        if (!newStart || !newEnd) {
-          showToast('Please select both a Start Date and End Date.');
-          return;
-        }
-        if (parseISO(newEnd) < parseISO(newStart)) {
-          showToast('End Date cannot be before Start Date.');
-          return;
-        }
-        state.startDate = newStart;
-        state.endDate = newEnd;
-        selectedDailyDate = newStart;
+        var d = document.getElementById('adminAssignDate').value;
+        var s = document.getElementById('adminAssignSlot').value;
+        var emp = document.getElementById('adminAssignEmp').value;
+        if (!d || !s) return;
+        if (emp) state.assignments[slotId(d, s)] = emp;
+        else delete state.assignments[slotId(d, s)];
         saveState();
         renderAll();
-        showToast('Block time frame updated: ' + newStart + ' to ' + newEnd + '.');
+        showToast('Updated ' + d + ' ' + SHIFT_META[s].label, 'success');
       });
 
-      document.getElementById('resetDraftBtn').addEventListener('click', function (e) {
+      document.getElementById('btnRotateSchedule').addEventListener('click', function (e) {
         e.preventDefault();
-        if (!isAdminSession) return;
-        state.assignments = {};
-        saveState();
-        renderAll();
-        showToast('All draft picks reset.');
+        openConfirm(
+          'Rotate Schedule (+6 Weeks)',
+          'Advance dates by 42 days, clear shift assignments, reset quotas to 0, and move the last employee to #1?',
+          function () {
+            state.startDate = addDaysISO(state.startDate, 42);
+            state.endDate = addDaysISO(state.endDate, 42);
+            selectedDailyDate = state.startDate;
+            state.assignments = {};
+            if (state.roster.length > 1) {
+              state.roster.unshift(state.roster.pop());
+            }
+            state.roster.forEach(function (m) {
+              SHIFT_KEYS.forEach(function (k) { m.quotas[k] = 0; });
+            });
+            saveState();
+            syncGateSelect();
+            renderAll();
+            showToast('Schedule rotated +6 weeks and roster shifted bottom-to-top!', 'success');
+          }
+        );
       });
 
-      document.getElementById('changePinBtn').addEventListener('click', function (e) {
+      document.getElementById('btnChangePin').addEventListener('click', function (e) {
         e.preventDefault();
-        if (!isAdminSession) return;
-        var p1 = document.getElementById('newAdminPinInput').value.trim();
-        var p2 = document.getElementById('confirmAdminPinInput').value.trim();
+        var p1 = (document.getElementById('newAdminPin').value || '').trim();
+        var p2 = (document.getElementById('confirmAdminPin').value || '').trim();
         if (p1.length < 4) {
-          showToast('PIN must be at least 4 characters.');
+          showToast('PIN must be at least 4 characters.', 'error');
           return;
         }
         if (p1 !== p2) {
-          showToast('PINs do not match.');
+          showToast('PINs do not match.', 'error');
           return;
         }
         state.adminPin = p1;
-        document.getElementById('newAdminPinInput').value = '';
-        document.getElementById('confirmAdminPinInput').value = '';
+        document.getElementById('newAdminPin').value = '';
+        document.getElementById('confirmAdminPin').value = '';
         saveState();
-        showToast('Admin PIN updated.');
+        showToast('Admin PIN updated.', 'success');
       });
 
-      // Initial Boot
-      populateGateSelect();
+      /* Initial Boot */
+      renderLegend();
+      syncGateSelect();
       renderAll();
-      openEntryGate();
+      openGateModal();
     })();
   </script>
 </body>
