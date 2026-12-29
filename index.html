@@ -50,7 +50,7 @@
       display: none !important;
     }
 
-    /* High-Contrast Shift Color Palette */
+    /* High-Contrast Shift Color Palette with 4px Left-Border Accents */
     .shift-eve        { background: #dbeafe; color: #1e3a8a; border: 1px solid #2563eb; border-left: 4px solid #2563eb; }
     .shift-eveRobot   { background: #f3e8ff; color: #581c87; border: 1px solid #9333ea; border-left: 4px solid #9333ea; }
     .shift-night      { background: #334155; color: #f8fafc; border: 1px solid #0f172a; border-left: 4px solid #0f172a; }
@@ -177,6 +177,10 @@
     .btn:active {
       transform: scale(0.98);
     }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .btn-sm {
       padding: 5px 10px;
       font-size: 12px;
@@ -206,7 +210,7 @@
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 200;
+      z-index: 220;
       background: #0f172a;
       color: #f8fafc;
       padding: 10px 18px;
@@ -670,7 +674,7 @@
       font-weight: 700;
     }
     .name-input {
-      min-width: 120px;
+      min-width: 125px;
       padding: 5px 8px;
       border: 1px solid var(--border-strong);
       border-radius: 7px;
@@ -708,6 +712,16 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 14px;
+    }
+    .save-banner {
+      background: #dcfce7;
+      border: 1px solid #16a34a;
+      color: #166534;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
     }
 
     /* Modals */
@@ -941,11 +955,10 @@
             <button type="button" class="btn btn-sm btn-success" id="btnSaveAllQuotas">Save All Quotas</button>
           </div>
 
+          <div id="adminSaveBanner" class="save-banner hidden">Saved!</div>
+
           <div class="add-emp-panel">
             <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Add New Employee</div>
-            <div class="info-box info-blue" style="margin-bottom:10px;font-weight:600;">
-              Slots #2–#15 are placeholder entries with 0 quotas. Edit names and quotas inline below, add/remove members, or reorder draft priority as needed.
-            </div>
             <div class="field-row" style="margin-bottom:8px;">
               <div class="field" style="min-width:160px;">
                 <label for="newEmpName">Employee Name</label>
@@ -1049,20 +1062,20 @@
         <label for="gateSelect">Team Member / Admin</label>
         <select id="gateSelect">
           <option value="AMIRA(WKE)">AMIRA(WKE)</option>
-          <option value="MEMBER_02 (Edit in Admin)">MEMBER_02 (Edit in Admin)</option>
-          <option value="MEMBER_03 (Edit in Admin)">MEMBER_03 (Edit in Admin)</option>
-          <option value="MEMBER_04 (Edit in Admin)">MEMBER_04 (Edit in Admin)</option>
-          <option value="MEMBER_05 (Edit in Admin)">MEMBER_05 (Edit in Admin)</option>
-          <option value="MEMBER_06 (Edit in Admin)">MEMBER_06 (Edit in Admin)</option>
-          <option value="MEMBER_07 (Edit in Admin)">MEMBER_07 (Edit in Admin)</option>
-          <option value="MEMBER_08 (Edit in Admin)">MEMBER_08 (Edit in Admin)</option>
-          <option value="MEMBER_09 (Edit in Admin)">MEMBER_09 (Edit in Admin)</option>
-          <option value="MEMBER_10 (Edit in Admin)">MEMBER_10 (Edit in Admin)</option>
-          <option value="MEMBER_11 (Edit in Admin)">MEMBER_11 (Edit in Admin)</option>
-          <option value="MEMBER_12 (Edit in Admin)">MEMBER_12 (Edit in Admin)</option>
-          <option value="MEMBER_13 (Edit in Admin)">MEMBER_13 (Edit in Admin)</option>
-          <option value="MEMBER_14 (Edit in Admin)">MEMBER_14 (Edit in Admin)</option>
-          <option value="MEMBER_15 (Edit in Admin)">MEMBER_15 (Edit in Admin)</option>
+          <option value="IRINA">IRINA</option>
+          <option value="DAVID">DAVID</option>
+          <option value="LANA">LANA</option>
+          <option value="JON">JON</option>
+          <option value="ABDUL">ABDUL</option>
+          <option value="AYAH">AYAH</option>
+          <option value="DEJA">DEJA</option>
+          <option value="KYE">KYE</option>
+          <option value="EBAD">EBAD</option>
+          <option value="EMILY">EMILY</option>
+          <option value="AKBAR">AKBAR</option>
+          <option value="LAUREN">LAUREN</option>
+          <option value="SIMO">SIMO</option>
+          <option value="ALLIE">ALLIE</option>
           <option value="ASHLEY">ASHLEY</option>
           <option value="__ADMIN__">Admin (PIN required)</option>
         </select>
@@ -1086,7 +1099,7 @@
           <h2 class="modal-title" id="shiftModalTitle">Shift</h2>
           <div class="modal-sub" id="shiftModalSub"></div>
         </div>
-        <button type="button" class="modal-x" id="btnShiftModalX" aria-label="Close modal" onclick="window.closeShiftModal(); return false;">×</button>
+        <button type="button" class="modal-x" id="btnShiftModalX" aria-label="Close modal">×</button>
       </div>
 
       <div id="shiftModalStatus" class="info-box info-blue"></div>
@@ -1112,7 +1125,7 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="btnShiftModalClose" onclick="window.closeShiftModal(); return false;">Close</button>
+        <button type="button" class="btn btn-secondary" id="btnShiftModalClose">Close</button>
       </div>
     </div>
   </div>
@@ -1138,39 +1151,40 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'calldraft_vhc_fa_state_v11';
+      var STORAGE_KEY = 'calldraft_vhc_fa_state_v13';
       var SKELETON_KEY = '0429';
       var memoryFallback = null;
 
       var SHIFT_KEYS = ['eve', 'eveRobot', 'night', 'wknd24', 'wkndRobot8', 'hol8', 'hol24'];
 
       var SHIFT_META = {
-        eve:        { key: 'eve',        label: 'Evening',        short: 'Eve',       time: '5p–11p',    hours: 6,  css: 'shift-eve' },
-        eveRobot:   { key: 'eveRobot',   label: 'Eve Robot',      short: 'Eve Robot', time: '5p–11p',    hours: 6,  css: 'shift-eveRobot' },
-        night:      { key: 'night',      label: 'Night',          short: 'Night',     time: '11p–6:30a', hours: 8,  css: 'shift-night' },
-        wknd24:     { key: 'wknd24',     label: 'Wknd 24h',       short: 'Wknd 24h',  time: '24 hr',     hours: 24, css: 'shift-wknd24' },
-        wkndRobot8: { key: 'wkndRobot8', label: 'Wknd Robot 8h',  short: 'Wknd Rob 8h', time: '6:30a–3p', hours: 8,  css: 'shift-wkndRobot8' },
-        hol8:       { key: 'hol8',       label: 'Holiday 8h',     short: 'Hol 8h',    time: '8 hr',      hours: 8,  css: 'shift-hol8' },
-        hol24:      { key: 'hol24',      label: 'Holiday 24h',    short: 'Hol 24h',   time: '24 hr',     hours: 24, css: 'shift-hol24' }
+        eve:        { key: 'eve',        label: 'Evening',       short: 'Eve',         time: '5p–11p',    hours: 6,  css: 'shift-eve' },
+        eveRobot:   { key: 'eveRobot',   label: 'Eve Robot',     short: 'Eve Robot',   time: '5p–11p',    hours: 6,  css: 'shift-eveRobot' },
+        night:      { key: 'night',      label: 'Night',         short: 'Night',       time: '11p–6:30a', hours: 8,  css: 'shift-night' },
+        wknd24:     { key: 'wknd24',     label: 'Wknd 24h',      short: 'Wknd 24h',    time: '24 hr',     hours: 24, css: 'shift-wknd24' },
+        wkndRobot8: { key: 'wkndRobot8', label: 'Wknd Robot 8h', short: 'Wknd Rob 8h', time: '6:30a–3p',  hours: 8,  css: 'shift-wkndRobot8' },
+        hol8:       { key: 'hol8',       label: 'Holiday 8h',    short: 'Hol 8h',      time: '8 hr',      hours: 8,  css: 'shift-hol8' },
+        hol24:      { key: 'hol24',      label: 'Holiday 24h',   short: 'Hol 24h',     time: '24 hr',     hours: 24, css: 'shift-hol24' }
       };
 
+      /* Exact 16-person roster and quotas */
       var DEFAULT_ROSTER = [
-        { name: 'AMIRA(WKE)', quotas: { eve: 1, eveRobot: 1, night: 1, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_02 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_03 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_04 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_05 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_06 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_07 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_08 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_09 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_10 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_11 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_12 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_13 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_14 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'MEMBER_15 (Edit in Admin)', quotas: { eve: 0, eveRobot: 0, night: 0, wknd24: 0, wkndRobot8: 0, hol8: 0, hol24: 0 } },
-        { name: 'ASHLEY', quotas: { eve: 2, eveRobot: 2, night: 1, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } }
+        { name: 'AMIRA(WKE)', quotas: { eve: 4, eveRobot: 4, night: 3, wknd24: 0, wkndRobot8: 0, hol8: 1, hol24: 0 } },
+        { name: 'IRINA',      quotas: { eve: 0, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 1, hol24: 0 } },
+        { name: 'DAVID',      quotas: { eve: 0, eveRobot: 3, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 1, hol24: 0 } },
+        { name: 'LANA',       quotas: { eve: 4, eveRobot: 0, night: 2, wknd24: 1, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'JON',        quotas: { eve: 0, eveRobot: 3, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'ABDUL',      quotas: { eve: 0, eveRobot: 3, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'AYAH',       quotas: { eve: 4, eveRobot: 0, night: 2, wknd24: 1, wkndRobot8: 0, hol8: 0, hol24: 0 } },
+        { name: 'DEJA',       quotas: { eve: 1, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'KYE',        quotas: { eve: 1, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'EBAD',       quotas: { eve: 0, eveRobot: 0, night: 2, wknd24: 1, wkndRobot8: 0, hol8: 1, hol24: 1 } },
+        { name: 'EMILY',      quotas: { eve: 0, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'AKBAR',      quotas: { eve: 0, eveRobot: 2, night: 2, wknd24: 1, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'LAUREN',     quotas: { eve: 0, eveRobot: 0, night: 1, wknd24: 1, wkndRobot8: 1, hol8: 1, hol24: 1 } },
+        { name: 'SIMO',       quotas: { eve: 3, eveRobot: 1, night: 3, wknd24: 0, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'ALLIE',      quotas: { eve: 1, eveRobot: 3, night: 2, wknd24: 0, wkndRobot8: 1, hol8: 0, hol24: 0 } },
+        { name: 'ASHLEY',     quotas: { eve: 0, eveRobot: 0, night: 1, wknd24: 0, wkndRobot8: 1, hol8: 0, hol24: 1 } }
       ];
 
       function createDefaultState() {
@@ -1209,14 +1223,15 @@
       }
 
       var state = loadState();
-      var currentUser = null; // string name or '__ADMIN__'
+      var currentUser = null;
       var currentTab = 'calendar';
-      var currentView = 'month'; // 'month' | 'daily' | 'list'
+      var currentView = 'month';
       var selectedDailyDate = state.startDate;
-      var activeModalShift = null; // { iso, slotKey }
+      var activeModalShift = null;
       var confirmCallback = null;
       var picksDrawerOpen = false;
       var toastTimer = null;
+      var saveBannerTimer = null;
 
       /* Date Helpers */
       function parseISO(iso) {
@@ -1314,7 +1329,6 @@
         return null;
       }
       function hasTimeConflict(name, iso, slotKey) {
-        // Mutual exclusions on the same day
         var sameDayExclude = {
           eve: ['eveRobot'],
           eveRobot: ['eve'],
@@ -1331,7 +1345,6 @@
             }
           }
         }
-        // Night overlap rules
         var prevDay = addDaysISO(iso, -1);
         var nextDay = addDaysISO(iso, 1);
         if (slotKey === 'night') {
@@ -1361,7 +1374,7 @@
         return null;
       }
 
-      /* Toast */
+      /* Notifications */
       function showToast(msg, type) {
         var el = document.getElementById('toast');
         el.textContent = msg;
@@ -1371,6 +1384,17 @@
         toastTimer = setTimeout(function () {
           el.classList.add('hidden');
         }, 2800);
+      }
+
+      function showSaveBanner(msg) {
+        var banner = document.getElementById('adminSaveBanner');
+        if (!banner) return;
+        banner.textContent = msg || 'Saved!';
+        banner.classList.remove('hidden');
+        clearTimeout(saveBannerTimer);
+        saveBannerTimer = setTimeout(function () {
+          banner.classList.add('hidden');
+        }, 2600);
       }
 
       /* Legend */
@@ -1881,31 +1905,33 @@
           covBody.appendChild(tr);
         });
 
-        /* Roster Table */
+        /* Roster Table with explicit row-indexed IDs for reliable saving */
         var rosterBody = document.getElementById('rosterBody');
         rosterBody.innerHTML = '';
         state.roster.forEach(function (member, idx) {
           var totals = getMemberQuotaTotals(member);
           var tr = document.createElement('tr');
+          tr.id = 'empRow_' + idx;
           tr.dataset.index = String(idx);
 
           var qInputs = '';
           SHIFT_KEYS.forEach(function (k) {
-            qInputs += '<td><input type="number" min="0" class="q-input" data-q="' + k + '" value="' + Number((member.quotas && member.quotas[k]) || 0) + '" /></td>';
+            var qVal = Number((member.quotas && member.quotas[k]) || 0);
+            qInputs += '<td><input type="number" min="0" class="q-input" id="empQ_' + idx + '_' + k + '" data-q="' + k + '" value="' + qVal + '" /></td>';
           });
 
           tr.innerHTML =
             '<td><strong>#' + (idx + 1) + '</strong></td>' +
             '<td style="white-space:nowrap;">' +
-              '<button type="button" class="btn btn-secondary btn-sm" data-action="up" ' + (idx === 0 ? 'disabled' : '') + '>↑</button> ' +
-              '<button type="button" class="btn btn-secondary btn-sm" data-action="down" ' + (idx === state.roster.length - 1 ? 'disabled' : '') + '>↓</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-action="up" data-idx="' + idx + '" ' + (idx === 0 ? 'disabled' : '') + '>↑</button> ' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-action="down" data-idx="' + idx + '" ' + (idx === state.roster.length - 1 ? 'disabled' : '') + '>↓</button>' +
             '</td>' +
-            '<td><input type="text" class="name-input" data-role="name" value="' + member.name.replace(/"/g, '&quot;') + '" /></td>' +
+            '<td><input type="text" class="name-input" id="empName_' + idx + '" data-role="name" value="' + member.name.replace(/"/g, '&quot;') + '" /></td>' +
             qInputs +
             '<td style="white-space:nowrap;font-weight:700;">' + totals.filled + '/' + totals.req + '</td>' +
             '<td style="white-space:nowrap;">' +
-              '<button type="button" class="btn btn-primary btn-sm" data-action="save">Save</button> ' +
-              '<button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="save" data-idx="' + idx + '">Save</button> ' +
+              '<button type="button" class="btn btn-danger btn-sm" data-action="delete" data-idx="' + idx + '">Delete</button>' +
             '</td>';
           rosterBody.appendChild(tr);
         });
@@ -1943,6 +1969,28 @@
           opt.textContent = SHIFT_META[k].label + ' (' + SHIFT_META[k].time + ')';
           sSel.appendChild(opt);
         });
+      }
+
+      function saveEmployeeRowByIndex(idx) {
+        if (isNaN(idx) || idx < 0 || idx >= state.roster.length) return false;
+        var nameEl = document.getElementById('empName_' + idx);
+        if (!nameEl) return false;
+        var oldName = state.roster[idx].name;
+        var newName = (nameEl.value || '').trim().toUpperCase();
+        if (!newName) return false;
+
+        state.roster[idx].name = newName;
+        if (!state.roster[idx].quotas) state.roster[idx].quotas = {};
+        SHIFT_KEYS.forEach(function (k) {
+          var qEl = document.getElementById('empQ_' + idx + '_' + k);
+          var parsed = qEl ? parseInt(qEl.value, 10) : 0;
+          state.roster[idx].quotas[k] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+        });
+
+        if (newName !== oldName) {
+          renameAssignments(oldName, newName);
+        }
+        return true;
       }
 
       function switchTab(tab) {
@@ -2155,8 +2203,7 @@
       document.getElementById('btnShiftAdminToggleHol').addEventListener('click', function (e) {
         e.preventDefault();
         if (!activeModalShift || currentUser !== '__ADMIN__') return;
-        var iso = activeModalShift.iso;
-        toggleHoliday(iso);
+        toggleHoliday(activeModalShift.iso);
         window.closeShiftModal();
       });
 
@@ -2203,7 +2250,8 @@
         }
         var quotas = {};
         SHIFT_KEYS.forEach(function (k) {
-          quotas[k] = Math.max(0, Number(document.getElementById('newQ_' + k).value || 0));
+          var v = parseInt(document.getElementById('newQ_' + k).value, 10);
+          quotas[k] = isNaN(v) || v < 0 ? 0 : v;
         });
         state.roster.push({ name: name, quotas: quotas });
         document.getElementById('newEmpName').value = '';
@@ -2211,6 +2259,7 @@
         saveState();
         syncGateSelect();
         renderAll();
+        showSaveBanner('Saved! Added ' + name + '.');
         showToast('Added ' + name, 'success');
       });
 
@@ -2218,8 +2267,11 @@
         var btn = e.target.closest('button[data-action]');
         if (!btn) return;
         e.preventDefault();
-        var tr = btn.closest('tr');
-        var idx = Number(tr.dataset.index);
+        var idx = parseInt(btn.dataset.idx, 10);
+        if (isNaN(idx)) {
+          var tr = btn.closest('tr');
+          idx = tr ? parseInt(tr.dataset.index, 10) : -1;
+        }
         var action = btn.dataset.action;
 
         if (action === 'up' && idx > 0) {
@@ -2229,7 +2281,7 @@
           saveState();
           syncGateSelect();
           renderAll();
-        } else if (action === 'down' && idx < state.roster.length - 1) {
+        } else if (action === 'down' && idx >= 0 && idx < state.roster.length - 1) {
           var tmp2 = state.roster[idx + 1];
           state.roster[idx + 1] = state.roster[idx];
           state.roster[idx] = tmp2;
@@ -2237,21 +2289,15 @@
           syncGateSelect();
           renderAll();
         } else if (action === 'save') {
-          var oldName = state.roster[idx].name;
-          var newName = (tr.querySelector('[data-role="name"]').value || '').trim().toUpperCase();
-          if (!newName) {
+          if (!saveEmployeeRowByIndex(idx)) {
             showToast('Name cannot be empty.', 'error');
             return;
           }
-          state.roster[idx].name = newName;
-          SHIFT_KEYS.forEach(function (k) {
-            state.roster[idx].quotas[k] = Math.max(0, Number(tr.querySelector('[data-q="' + k + '"]').value || 0));
-          });
-          if (newName !== oldName) renameAssignments(oldName, newName);
           saveState();
           syncGateSelect();
           renderAll();
-          showToast('Saved ' + newName, 'success');
+          showSaveBanner('Saved! Updated ' + state.roster[idx].name + '.');
+          showToast('Saved!', 'success');
         } else if (action === 'delete') {
           var targetName = state.roster[idx].name;
           openConfirm('Delete Employee', 'Delete ' + targetName + ' and unassign any shifts they hold?', function () {
@@ -2260,6 +2306,7 @@
             saveState();
             syncGateSelect();
             renderAll();
+            showSaveBanner('Saved! Deleted ' + targetName + '.');
             showToast('Deleted ' + targetName, 'success');
           });
         }
@@ -2267,21 +2314,15 @@
 
       document.getElementById('btnSaveAllQuotas').addEventListener('click', function (e) {
         e.preventDefault();
-        var rows = document.querySelectorAll('#rosterBody tr');
-        rows.forEach(function (tr) {
-          var idx = Number(tr.dataset.index);
-          var oldName = state.roster[idx].name;
-          var newName = (tr.querySelector('[data-role="name"]').value || '').trim().toUpperCase() || oldName;
-          state.roster[idx].name = newName;
-          SHIFT_KEYS.forEach(function (k) {
-            state.roster[idx].quotas[k] = Math.max(0, Number(tr.querySelector('[data-q="' + k + '"]').value || 0));
-          });
-          if (newName !== oldName) renameAssignments(oldName, newName);
-        });
+        var savedCount = 0;
+        for (var i = 0; i < state.roster.length; i++) {
+          if (saveEmployeeRowByIndex(i)) savedCount++;
+        }
         saveState();
         syncGateSelect();
         renderAll();
-        showToast('All employee names and quotas saved.', 'success');
+        showSaveBanner('Saved! Updated all ' + savedCount + ' employees.');
+        showToast('Saved!', 'success');
       });
 
       document.getElementById('adminAssignDate').addEventListener('change', syncAdminAssignSlots);
